@@ -68,7 +68,7 @@
       background-color: #1a1613;
     }
 
-    /* 復古暗房濾鏡微調底圖質感 */
+    /* 復古暗房濾鏡微調 OpenStreetMap 底圖質感 */
     .leaflet-tile-pane {
       filter: sepia(0.22) contrast(1.04) brightness(0.92);
     }
@@ -92,6 +92,11 @@
     }
     .btn-retro-brown:active {
       transform: translateY(1px);
+    }
+    .btn-retro-brown:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
     }
 
     /* 圓形自拍大頭貼圖釘樣式 */
@@ -120,6 +125,7 @@
       object-fit: cover;
       border: 2px solid #1f1a16;
       display: block;
+      background-color: #2b231d;
     }
     /* 底部小三角指標 */
     .pin-pointer {
@@ -202,7 +208,6 @@
   <!-- 1. 登入遮罩（Modal） -->
   <div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4">
     <div class="w-full max-w-md rounded-xl p-6 sm:p-8 film-border" style="background-color: var(--panel-dark);">
-      <!-- 拍立得裝飾標籤 -->
       <div class="flex items-center justify-between border-b border-[#3a2f26] pb-3 mb-5">
         <span class="font-mono-film text-xs tracking-widest uppercase text-[#d4a373]">FILM ROLL // SNAPMAP 35MM</span>
         <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500"></span>
@@ -212,7 +217,7 @@
         📷 旅行打卡地圖
       </h1>
       <p class="text-sm text-[#c7b9aa] mb-6 leading-relaxed">
-        輸入你的暱稱與旅行房間代碼，透過真實 GPS 定位與好友一起在地圖上沖洗出專屬的拍立得足跡。
+        輸入你的暱稱與旅行房間代碼，透過 GPS 定位與好友一起在地圖上沖洗出專屬的拍立得足跡。
       </p>
 
       <form id="loginForm" class="space-y-4">
@@ -473,7 +478,6 @@
     ===================================================================== */
     function initMap() {
       if (!map) {
-        // 初始視野暫設於台灣中心，取得 GPS 後立即飛往真實位置
         map = L.map("map", {
           zoomControl: false
         }).setView([23.97565, 120.97388], 8);
@@ -639,7 +643,7 @@
       }
 
       const publishBtn = document.getElementById("publishBtn");
-      const caption = document.getElementById("captionInput").value.trim() || "在此留下旅行足跡 📷";
+      const caption = document.getElementById("captionInput").value.trim() || "在這裡打卡！";
 
       publishBtn.disabled = true;
       publishBtn.textContent = "沖洗底片上傳中...";
@@ -667,7 +671,7 @@
           lastPinsSignature = ""; // 強制刷新最新圖釘
           await fetchPinsFromServer();
         } else {
-          throw new Error("後端回傳失敗");
+          throw new Error(result.error || "後端回傳失敗");
         }
       } catch (error) {
         console.error("打卡上傳錯誤：", error);
@@ -692,7 +696,9 @@
 
         if (data && data.success && Array.isArray(data.pins)) {
           syncLabel.textContent = `● 已同步 (${data.pins.length}張)`;
-          renderGroupedPins(data.pins);
+          // 讓最新打卡的照片排在前面，方便圖釘顯示最新頭像
+          const sortedPins = [...data.pins].reverse();
+          renderGroupedPins(sortedPins);
         }
       } catch (error) {
         console.error("同步打卡資料失敗：", error);
@@ -750,7 +756,7 @@
       groups.forEach((group) => {
         const latestPin = group.items[0];
         const totalCount = group.items.length;
-        const avatarSrc = latestPin.photoUrl || latestPin.photoBase64 || "";
+        const avatarSrc = latestPin.photoUrl || "";
 
         const badgeHtml = totalCount > 1
           ? `<span class="pin-count-badge">${totalCount}</span>`
@@ -758,7 +764,7 @@
 
         const iconHtml = `
           <div class="pin-avatar-wrapper">
-            <img src="${avatarSrc}" alt="${escapeHtml(latestPin.userName)}" class="pin-avatar-img" />
+            <img src="${avatarSrc}" alt="${escapeHtml(latestPin.userName)}" class="pin-avatar-img" referrerpolicy="no-referrer" />
             ${badgeHtml}
             <div class="pin-pointer"></div>
           </div>
@@ -796,7 +802,7 @@
 
       function buildPopupDom(index) {
         const item = items[index];
-        const imgUrl = item.photoUrl || item.photoBase64 || "";
+        const imgUrl = item.photoUrl || "";
         const timeStr = formatTimestamp(item.timestamp);
 
         const container = document.createElement("div");
@@ -821,6 +827,7 @@
         const imgEl = document.createElement("img");
         imgEl.src = imgUrl;
         imgEl.alt = item.userName || "自拍";
+        imgEl.referrerPolicy = "no-referrer";
         imgEl.className = "w-full h-full object-cover";
         imgFrame.appendChild(imgEl);
         container.appendChild(imgFrame);
@@ -921,6 +928,10 @@
     ===================================================================== */
     function formatTimestamp(ts) {
       if (!ts) return "剛剛";
+      // 若 GAS 已回傳格式化字串（如 "12/07 14:20"）則直接顯示
+      if (typeof ts === "string" && /^\d{2}\/\d{2}\s\d{2}:\d{2}$/.test(ts.trim())) {
+        return ts.trim();
+      }
       const date = new Date(ts);
       if (isNaN(date.getTime())) return String(ts);
       const mm = String(date.getMonth() + 1).padStart(2, "0");
