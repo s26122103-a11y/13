@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="cream">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>習慣打卡養成月曆 Pro｜純淨空白版</title>
+  <title>習慣打卡養成月曆 Pro — 終極挑戰版</title>
   <!-- 載入 Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 載入 Google Fonts: Noto Sans TC -->
@@ -11,43 +11,170 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            cream: '#FAF7F2',
-            'cream-card': '#FFFFFF',
-            'cream-dark': '#F1ECE2',
-            sage: '#7C9A82',
-            'sage-light': '#E6EFE7',
-            peach: '#E5A97C',
-            'peach-light': '#FCF0E6',
-            ink: '#46413C',
-            'ink-muted': '#877E75',
-            'ink-light': '#B5ACA3',
-          },
-          fontFamily: {
-            sans: ['"Noto Sans TC"', 'sans-serif'],
-          },
-          boxShadow: {
-            'soft': '0 10px 30px rgba(70, 65, 60, 0.055)',
-            'soft-sm': '0 4px 12px rgba(70, 65, 60, 0.04)',
-          }
-        }
-      }
-    }
-  </script>
-
   <style>
+    /* ==============================
+       三款主題 CSS 變數系統
+       ============================== */
+    :root, [data-theme="cream"] {
+      --bg-page: #FAF7F2;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1ECE2;
+      --bg-hover: #E7E0D3;
+      --border-color: #EFE9DF;
+      --border-strong: #DFD5C7;
+      --primary: #7C9A82;
+      --primary-hover: #6B8971;
+      --primary-soft: #E6EFE7;
+      --accent: #E5A97C;
+      --accent-hover: #D69666;
+      --accent-soft: #FCF0E6;
+      --accent-text: #A86032;
+      --text-main: #46413C;
+      --text-muted: #877E75;
+      --text-light: #B5ACA3;
+      --heat-1: #E9F0EA;
+      --heat-2: #C6D7C9;
+      --heat-3: #7C9A82;
+      --shadow-soft: 0 10px 30px rgba(70, 65, 60, 0.055);
+      --shadow-sm: 0 4px 12px rgba(70, 65, 60, 0.04);
+      --modal-bg: rgba(70, 65, 60, 0.38);
+      --danger: #D98272;
+      --danger-soft: #FCECE8;
+      --danger-text: #B85C4B;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #12151C;
+      --bg-card: #1A1F2B;
+      --bg-subtle: #242B3A;
+      --bg-hover: #2E374B;
+      --border-color: #2A3244;
+      --border-strong: #39445B;
+      --primary: #6EE7B7;
+      --primary-hover: #4CD49E;
+      --primary-soft: rgba(110, 231, 183, 0.14);
+      --accent: #FBBF24;
+      --accent-hover: #E5AC19;
+      --accent-soft: rgba(251, 191, 36, 0.14);
+      --accent-text: #FCD34D;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-light: #64748B;
+      --heat-1: rgba(110, 231, 183, 0.22);
+      --heat-2: rgba(110, 231, 183, 0.52);
+      --heat-3: #6EE7B7;
+      --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.25);
+      --modal-bg: rgba(8, 10, 14, 0.65);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --danger-text: #FCA5A5;
+    }
+
+    [data-theme="sakura"] {
+      --bg-page: #FFF5F7;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #FCE8EC;
+      --bg-hover: #F7D8DF;
+      --border-color: #F6DDE2;
+      --border-strong: #EAC5CE;
+      --primary: #DB7093;
+      --primary-hover: #C95B80;
+      --primary-soft: #FCEAF0;
+      --accent: #F4A261;
+      --accent-hover: #E8904C;
+      --accent-soft: #FEF1E6;
+      --accent-text: #C46A2B;
+      --text-main: #4A353C;
+      --text-muted: #8C6D77;
+      --text-light: #BC9FA9;
+      --heat-1: #FCE4EC;
+      --heat-2: #F0B2C7;
+      --heat-3: #DB7093;
+      --shadow-soft: 0 10px 30px rgba(219, 112, 147, 0.08);
+      --shadow-sm: 0 4px 12px rgba(219, 112, 147, 0.06);
+      --modal-bg: rgba(74, 53, 60, 0.38);
+      --danger: #E06D7E;
+      --danger-soft: #FDECEF;
+      --danger-text: #B84254;
+    }
+
     body {
-      background-color: #FAF7F2;
-      color: #46413C;
+      background-color: var(--bg-page);
+      color: var(--text-main);
       font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    /* 可愛的打勾彈跳動畫 */
+    /* 主題輔助類別 */
+    .t-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-soft);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    .t-subtle {
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+    .t-btn-subtle {
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+    .t-btn-subtle:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-main);
+    }
+    .t-primary-btn {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+    [data-theme="dark"] .t-primary-btn {
+      color: #0F172A;
+      font-weight: 600;
+    }
+    .t-primary-btn:hover {
+      background-color: var(--primary-hover);
+    }
+    .t-accent-btn {
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent-text);
+      transition: all 0.2s ease;
+    }
+    .t-accent-btn:hover {
+      filter: brightness(0.96);
+    }
+    .t-border-top {
+      border-top: 1px solid var(--border-color);
+    }
+    .t-border-bottom {
+      border-bottom: 1px solid var(--border-color);
+    }
+    .t-muted { color: var(--text-muted); }
+    .t-light { color: var(--text-light); }
+    .t-primary-text { color: var(--primary); }
+    .t-accent-text { color: var(--accent-text); }
+    .t-input {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+    }
+    .t-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .t-modal-bg {
+      background-color: var(--modal-bg);
+      backdrop-filter: blur(5px);
+    }
+
+    /* 動畫 */
     @keyframes popIn {
       0% { transform: scale(0.7); }
       55% { transform: scale(1.22); }
@@ -56,8 +183,6 @@
     .animate-pop {
       animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
-
-    /* 柔和浮現動畫 */
     @keyframes fadeUp {
       0% { opacity: 0; transform: translateY(10px); }
       100% { opacity: 1; transform: translateY(0); }
@@ -65,22 +190,6 @@
     .animate-fade-up {
       animation: fadeUp 0.35s ease-out forwards;
     }
-
-    /* 隱藏水平捲軸但保持可滑動 */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Modal 模糊背景 */
-    .modal-backdrop {
-      backdrop-filter: blur(4px);
-    }
-
-    /* 小獎盃彈跳與旋轉動畫 */
     @keyframes trophyBounce {
       0% { transform: scale(0.3) rotate(-14deg); opacity: 0; }
       50% { transform: scale(1.18) rotate(6deg); opacity: 1; }
@@ -90,20 +199,16 @@
     .animate-trophy {
       animation: trophyBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
-
-    /* 徽章解鎖呼吸微光 */
     @keyframes badgeGlow {
-      0%, 100% { box-shadow: 0 0 18px rgba(229, 169, 124, 0.35), 0 0 32px rgba(124, 154, 130, 0.2); }
-      50% { box-shadow: 0 0 28px rgba(229, 169, 124, 0.62), 0 0 44px rgba(124, 154, 130, 0.35); }
+      0%, 100% { box-shadow: 0 0 18px rgba(229, 169, 124, 0.35), 0 0 30px rgba(124, 154, 130, 0.2); }
+      50% { box-shadow: 0 0 28px rgba(229, 169, 124, 0.62), 0 0 42px rgba(124, 154, 130, 0.35); }
     }
     .badge-unlocked {
       animation: badgeGlow 2.8s ease-in-out infinite;
     }
-
-    /* 彩帶飄落微動畫 */
     @keyframes confettiFall {
       0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(220px) rotate(420deg); opacity: 0; }
+      100% { transform: translateY(230px) rotate(420deg); opacity: 0; }
     }
     .confetti-piece {
       position: absolute;
@@ -114,49 +219,63 @@
       animation: confettiFall 1.9s ease-out forwards;
     }
 
-    /* 溫柔捲軸 */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #E2DACD;
-      border-radius: 9999px;
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-sage-light selection:text-ink pb-14">
+<body class="min-h-screen antialiased pb-14">
 
-  <!-- Toast 輕提示（右上角） -->
-  <div id="toastContainer" class="fixed top-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Toast 輕提示 -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- 主容器 -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-9">
 
-    <!-- 1. 頂部導覽列（右側僅保留：🏆 榮譽展示櫃、＋ 新增習慣） -->
-    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
+    <!-- 1. 頂部導覽列 -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
       <div>
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cream-dark text-ink-muted text-xs font-medium mb-2">
-          <span>🌿</span> 奶油白 × 鼠尾草綠日系手帳
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium mb-2 t-subtle">
+          <span>🌿</span> 終極挑戰版・純淨空白起點
         </div>
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
           習慣打卡養成月曆 Pro
         </h1>
       </div>
 
-      <div class="flex items-center gap-2.5">
-        <button id="openShowcaseBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-peach-light hover:bg-[#F7E5D3] border border-[#F2DEC9] text-[#A86032] text-sm font-semibold shadow-soft-sm transition-all cursor-pointer active:scale-95">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- 三款主題切換鈕 -->
+        <div class="inline-flex items-center p-1 rounded-2xl t-subtle gap-1" role="group" aria-label="切換視覺主題">
+          <button type="button" data-set-theme="cream" title="日系奶油白" class="theme-btn px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-center gap-1">
+            <span>☀️</span><span class="hidden sm:inline">奶油白</span>
+          </button>
+          <button type="button" data-set-theme="dark" title="深夜靜謐黑" class="theme-btn px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-center gap-1">
+            <span>🌙</span><span class="hidden sm:inline">靜謐黑</span>
+          </button>
+          <button type="button" data-set-theme="sakura" title="櫻花粉" class="theme-btn px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-center gap-1">
+            <span>🌸</span><span class="hidden sm:inline">櫻花粉</span>
+          </button>
+        </div>
+
+        <!-- 音效開關按鈕 -->
+        <button id="soundToggleBtn" type="button" title="切換微音效回饋" class="inline-flex items-center justify-center w-10 h-10 rounded-2xl t-btn-subtle cursor-pointer active:scale-95">
+          <span id="soundToggleIcon" class="text-base">🔊</span>
+        </button>
+
+        <!-- 🏆 榮譽展示櫃按鈕 -->
+        <button id="openShowcaseBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl t-accent-btn text-sm font-semibold cursor-pointer active:scale-95">
           <span>🏆</span>
           <span>榮譽展示櫃</span>
-          <span id="showcaseCounterBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-peach text-white text-[11px] font-bold">
+          <span id="showcaseCounterBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-white text-[11px] font-bold" style="background-color: var(--accent);">
             0
           </span>
         </button>
 
-        <button id="openAddModalBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-2xl bg-sage hover:bg-[#6d8c71] text-white text-sm font-medium shadow-soft-sm transition-all cursor-pointer active:scale-95">
+        <!-- ＋ 新增習慣按鈕 -->
+        <button id="openAddModalBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-2xl t-primary-btn text-sm font-medium cursor-pointer active:scale-95">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path>
           </svg>
@@ -165,127 +284,141 @@
       </div>
     </header>
 
-    <!-- 2. 成就統計區（4 張卡片） -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
-      <!-- 目前連續天數 -->
-      <div class="bg-cream-card rounded-3xl p-5 shadow-soft border border-[#EFE9DF] flex items-center justify-between">
-        <div>
-          <p class="text-xs font-medium text-ink-muted mb-1">目前連續天數</p>
-          <div class="flex items-baseline gap-1.5">
-            <span id="currentStreakCount" class="text-3xl font-bold text-ink">0</span>
-            <span class="text-sm text-ink-muted font-medium">天</span>
-          </div>
-          <p class="text-[11px] text-ink-light mt-1">每天至少完成 1 個習慣</p>
+    <!-- 2. 小植物狀態提醒卡（失敗懲罰 / 降級提醒 / 空白引導） -->
+    <section id="plantStatusCard" class="mb-5 rounded-3xl p-4 sm:p-5 t-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div id="plantIconBox" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0" style="background-color: var(--primary-soft);">
+          🌱
         </div>
-        <div class="w-12 h-12 rounded-2xl bg-peach-light flex items-center justify-center text-2xl flex-shrink-0">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 id="plantTitle" class="text-sm sm:text-base font-bold">歡迎開始你的習慣旅程</h2>
+            <span id="plantPill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full t-subtle">空白起點</span>
+          </div>
+          <p id="plantDesc" class="text-xs t-muted mt-0.5">新增第一個習慣並開始打卡，小植物就會陪著你一起茁壯成長 ✨</p>
+        </div>
+      </div>
+      <div id="plantActionArea" class="flex items-center gap-2 flex-shrink-0"></div>
+    </section>
+
+    <!-- 3. 成就統計面板（4 張卡片 + 當月專屬徽章） -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
+      <!-- 目前連續打卡天數 -->
+      <div class="t-card rounded-3xl p-5 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium t-muted mb-1">目前連續天數</p>
+          <div class="flex items-baseline gap-1.5">
+            <span id="currentStreakCount" class="text-3xl font-bold">0</span>
+            <span class="text-sm t-muted font-medium">天</span>
+          </div>
+          <p class="text-[11px] t-light mt-1">每天至少完成 1 個或補簽</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0" style="background-color: var(--accent-soft);">
           🔥
         </div>
       </div>
 
-      <!-- 歷史最長連續天數 -->
-      <div class="bg-cream-card rounded-3xl p-5 shadow-soft border border-[#EFE9DF] flex items-center justify-between">
+      <!-- 🎟️ 補簽卡數量 -->
+      <div class="t-card rounded-3xl p-5 flex items-center justify-between">
         <div>
-          <p class="text-xs font-medium text-ink-muted mb-1">歷史最長連續天數</p>
+          <p class="text-xs font-medium t-muted mb-1">可用補簽卡</p>
           <div class="flex items-baseline gap-1.5">
-            <span id="bestStreakCount" class="text-3xl font-bold text-ink">0</span>
-            <span class="text-sm text-ink-muted font-medium">天</span>
+            <span id="freezeCardsCount" class="text-3xl font-bold">0</span>
+            <span class="text-sm t-muted font-medium">張</span>
           </div>
-          <p class="text-[11px] text-ink-light mt-1">你的最佳堅持紀錄</p>
+          <p id="freezeProgressText" class="text-[11px] t-light mt-1">每連續 7 天自動獎勵 1 張</p>
         </div>
-        <div class="w-12 h-12 rounded-2xl bg-sage-light flex items-center justify-center text-2xl flex-shrink-0">
-          🏆
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0" style="background-color: var(--primary-soft);">
+          🎟️
         </div>
       </div>
 
       <!-- 本月總達成率 -->
-      <div class="bg-cream-card rounded-3xl p-5 shadow-soft border border-[#EFE9DF] flex flex-col justify-between">
+      <div class="t-card rounded-3xl p-5 flex flex-col justify-between">
         <div class="flex items-start justify-between">
           <div>
-            <p class="text-xs font-medium text-ink-muted">本月總達成率</p>
-            <p id="statsMonthLabel" class="text-[11px] text-ink-light mt-0.5">2027 年 1 月</p>
+            <p class="text-xs font-medium t-muted">本月總達成率</p>
+            <p id="statsMonthLabel" class="text-[11px] t-light mt-0.5">2027 年 1 月</p>
           </div>
           <div class="flex items-baseline gap-0.5">
-            <span id="monthlyRate" class="text-3xl font-bold text-sage">0</span>
-            <span class="text-sm font-semibold text-sage">%</span>
+            <span id="monthlyRate" class="text-3xl font-bold t-primary-text">0</span>
+            <span class="text-sm font-semibold t-primary-text">%</span>
           </div>
         </div>
         <div class="mt-3">
-          <div class="w-full h-2.5 bg-cream-dark rounded-full overflow-hidden">
-            <div id="monthlyProgressBar" class="h-full bg-gradient-to-r from-sage to-[#9BB69E] rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+          <div class="w-full h-2.5 rounded-full overflow-hidden t-subtle">
+            <div id="monthlyProgressBar" class="h-full rounded-full transition-all duration-500 ease-out" style="width: 0%; background-color: var(--primary);"></div>
           </div>
-          <p id="monthlyRatioText" class="text-[11px] text-ink-muted mt-1.5">已完成 0 / 0 次目標</p>
+          <p id="monthlyRatioText" class="text-[11px] t-muted mt-1.5">已完成 0 / 0 次目標</p>
         </div>
       </div>
 
-      <!-- 本週完成次數迷你長條圖 -->
-      <div class="bg-cream-card rounded-3xl p-5 shadow-soft border border-[#EFE9DF] flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-2">
+      <!-- 📊 星期幾達成率分析長條圖 -->
+      <div class="t-card rounded-3xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-1.5">
           <div>
-            <p class="text-xs font-medium text-ink-muted">本週完成次數</p>
-            <p class="text-[11px] text-ink-light mt-0.5">以選取日期為當週基準</p>
+            <p class="text-xs font-medium t-muted">星期幾達成率分析</p>
+            <p id="bestWeekdayText" class="text-[11px] t-light mt-0.5">尚未有打卡紀錄</p>
           </div>
-          <span id="weeklyTotalBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-peach-light text-[#B86E3E]">
-            0 次
-          </span>
+          <span class="text-sm">📊</span>
         </div>
-        <div id="weeklyBarChart" class="flex items-end justify-between gap-1.5 h-16 pt-2">
-          <!-- 由 JS 動態產生 7 條長條圖 -->
+        <div id="weekdayChart" class="flex items-end justify-between gap-1.5 h-16 pt-2">
+          <!-- 由 JS 動態產生 週一~週日 -->
         </div>
       </div>
     </section>
 
-    <!-- 當月專屬徽章卡片（點擊直接開啟榮譽展示櫃的徽章牆分頁） -->
-    <section id="monthlyBadgeCard" role="button" tabindex="0" title="點擊開啟年度專屬徽章牆" class="mb-7 rounded-3xl p-5 sm:p-6 shadow-soft border transition-all duration-500 bg-cream-card border-[#EFE9DF] cursor-pointer hover:border-peach/60">
+    <!-- 當月專屬徽章卡片（點擊開啟榮譽展示櫃） -->
+    <section id="monthlyBadgeCard" role="button" tabindex="0" title="點擊開啟年度專屬徽章牆" class="mb-7 rounded-3xl p-5 sm:p-6 t-card cursor-pointer transition-all duration-500">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-4">
-          <div id="badgeIconBox" class="w-16 h-16 rounded-3xl flex items-center justify-center text-3xl sm:text-4xl flex-shrink-0 transition-all duration-500 bg-cream-dark grayscale opacity-60">
+          <div id="badgeIconBox" class="w-16 h-16 rounded-3xl flex items-center justify-center text-3xl sm:text-4xl flex-shrink-0 transition-all duration-500 t-subtle grayscale opacity-60">
             ❄️
           </div>
           <div>
             <div class="flex items-center gap-2 mb-1">
-              <span id="badgeStatusPill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cream-dark text-ink-muted">
+              <span id="badgeStatusPill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full t-subtle">
                 尚未解鎖
               </span>
-              <span id="badgeMonthTag" class="text-xs font-medium text-ink-light">2027 年 1 月</span>
+              <span id="badgeMonthTag" class="text-xs font-medium t-light">2027 年 1 月</span>
             </div>
-            <h2 id="badgeTitle" class="text-lg sm:text-xl font-bold text-ink">初冬暖陽徽章</h2>
-            <p id="badgeSubtitle" class="text-xs sm:text-sm text-ink-muted mt-0.5">新增習慣並完成本月所有目標天數，即可點亮專屬徽章 ✨</p>
+            <h2 id="badgeTitle" class="text-lg sm:text-xl font-bold">初冬暖陽徽章</h2>
+            <p id="badgeSubtitle" class="text-xs sm:text-sm t-muted mt-0.5">新增習慣並完成本月所有目標天數，即可點亮專屬徽章 ✨</p>
           </div>
         </div>
         <div class="flex flex-col sm:items-end gap-1.5 min-w-[160px]">
           <div class="flex items-center justify-between sm:justify-end gap-2 w-full">
-            <span class="text-xs text-ink-muted">本月達標習慣</span>
-            <span id="badgeProgressText" class="text-sm font-bold text-ink">0 / 0 項</span>
+            <span class="text-xs t-muted">本月達標習慣</span>
+            <span id="badgeProgressText" class="text-sm font-bold">0 / 0 項</span>
           </div>
-          <div class="w-full sm:w-44 h-2.5 bg-cream-dark rounded-full overflow-hidden">
-            <div id="badgeProgressBar" class="h-full bg-gradient-to-r from-peach to-sage rounded-full transition-all duration-500" style="width: 0%;"></div>
+          <div class="w-full sm:w-44 h-2.5 rounded-full overflow-hidden t-subtle">
+            <div id="badgeProgressBar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background: linear-gradient(90deg, var(--accent), var(--primary));"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 主內容區：左側月份熱力圖月曆 (7 欄) + 右側每日清單與心情日記 (5 欄) -->
+    <!-- 主內容區：左側月份熱力圖月曆 (7 欄) + 右側今日打卡清單與心情日記 (5 欄) -->
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- 3. 月份熱力圖月曆 -->
-      <section class="lg:col-span-7 bg-cream-card rounded-3xl p-5 sm:p-7 shadow-soft border border-[#EFE9DF]">
-        <!-- 頂部月份切換列 -->
+      <!-- 4. 月份熱力圖月曆 -->
+      <section class="lg:col-span-7 t-card rounded-3xl p-5 sm:p-7">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div class="flex items-center gap-3">
-            <h2 id="calendarTitle" class="text-xl sm:text-2xl font-bold text-ink tracking-wide">
+            <h2 id="calendarTitle" class="text-xl sm:text-2xl font-bold tracking-wide">
               2027 年 1 月
             </h2>
-            <button id="jumpDefaultBtn" type="button" class="text-xs px-3 py-1 rounded-full bg-cream-dark hover:bg-[#E7E0D3] text-ink-muted font-medium transition-colors cursor-pointer">
+            <button id="jumpDefaultBtn" type="button" class="text-xs px-3 py-1 rounded-full t-btn-subtle font-medium cursor-pointer">
               回到 2027/1/1
             </button>
           </div>
           <div class="flex items-center gap-2">
-            <button id="prevMonthBtn" type="button" aria-label="上個月" class="w-9 h-9 rounded-xl bg-cream hover:bg-cream-dark flex items-center justify-center text-ink transition-colors cursor-pointer">
+            <button id="prevMonthBtn" type="button" aria-label="上個月" class="w-9 h-9 rounded-xl t-btn-subtle flex items-center justify-center cursor-pointer">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"></path>
               </svg>
             </button>
-            <button id="nextMonthBtn" type="button" aria-label="下個月" class="w-9 h-9 rounded-xl bg-cream hover:bg-cream-dark flex items-center justify-center text-ink transition-colors cursor-pointer">
+            <button id="nextMonthBtn" type="button" aria-label="下個月" class="w-9 h-9 rounded-xl t-btn-subtle flex items-center justify-center cursor-pointer">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"></path>
               </svg>
@@ -293,115 +426,118 @@
           </div>
         </div>
 
-        <!-- 篩選標籤列（全部習慣 / 單一習慣專屬色塊熱力圖） -->
+        <!-- 篩選標籤列 -->
         <div class="mb-5">
-          <div id="filterTabsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <!-- 由 JS 動態產生 -->
-          </div>
+          <div id="filterTabsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
         </div>
 
         <!-- 星期標題 -->
         <div class="grid grid-cols-7 gap-1 sm:gap-2 mb-2 text-center">
-          <div class="text-xs font-semibold text-peach py-1.5">日</div>
-          <div class="text-xs font-semibold text-ink-muted py-1.5">一</div>
-          <div class="text-xs font-semibold text-ink-muted py-1.5">二</div>
-          <div class="text-xs font-semibold text-ink-muted py-1.5">三</div>
-          <div class="text-xs font-semibold text-ink-muted py-1.5">四</div>
-          <div class="text-xs font-semibold text-ink-muted py-1.5">五</div>
-          <div class="text-xs font-semibold text-sage py-1.5">六</div>
+          <div class="text-xs font-semibold py-1.5" style="color: var(--accent);">日</div>
+          <div class="text-xs font-semibold t-muted py-1.5">一</div>
+          <div class="text-xs font-semibold t-muted py-1.5">二</div>
+          <div class="text-xs font-semibold t-muted py-1.5">三</div>
+          <div class="text-xs font-semibold t-muted py-1.5">四</div>
+          <div class="text-xs font-semibold t-muted py-1.5">五</div>
+          <div class="text-xs font-semibold t-primary-text py-1.5">六</div>
         </div>
 
         <!-- 日期網格 -->
-        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
-          <!-- 由 JS 動態產生 -->
-        </div>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
 
         <!-- 圖例說明 -->
-        <div id="calendarLegend" class="mt-6 pt-4 border-t border-[#EFE9DF] flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted">
-          <!-- 由 JS 動態產生 -->
-        </div>
+        <div id="calendarLegend" class="mt-6 pt-4 t-border-top flex flex-wrap items-center justify-between gap-3 text-xs t-muted"></div>
       </section>
 
-      <!-- 4. 右側打卡清單與心情日記 -->
+      <!-- 5. 右側打卡清單 & 心情日記 -->
       <div class="lg:col-span-5 flex flex-col gap-5">
-        
+
         <!-- 每日打卡清單卡片 -->
-        <section class="bg-cream-card rounded-3xl p-5 sm:p-6 shadow-soft border border-[#EFE9DF]">
+        <section class="t-card rounded-3xl p-5 sm:p-6">
           <div class="flex items-start justify-between mb-4">
             <div>
-              <p class="text-xs font-medium text-peach mb-1">當日打卡清單</p>
-              <h3 id="selectedDateTitle" class="text-xl font-bold text-ink">
-                2027 年 1 月 1 日
-              </h3>
-              <p id="selectedDateSubtitle" class="text-xs text-ink-muted mt-0.5">星期五・點擊卡片即可打卡</p>
+              <p class="text-xs font-medium mb-1" style="color: var(--accent);">當日打卡清單</p>
+              <h3 id="selectedDateTitle" class="text-xl font-bold">2027 年 1 月 1 日</h3>
+              <p id="selectedDateSubtitle" class="text-xs t-muted mt-0.5">星期五・點擊卡片即可打卡</p>
             </div>
-            <span id="dailyBadge" class="px-3 py-1 rounded-full bg-cream-dark text-ink-muted text-xs font-semibold">
-              0 / 0
-            </span>
+            <span id="dailyBadge" class="px-3 py-1 rounded-full t-subtle text-xs font-semibold">0 / 0</span>
+          </div>
+
+          <!-- 補簽卡操作橫幅（漏打卡且有補簽卡時顯示） -->
+          <div id="freezeActionBanner" class="hidden mb-4 p-3.5 rounded-2xl border flex items-center justify-between gap-3 animate-fade-up" style="background-color: var(--primary-soft); border-color: var(--primary);">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-xl flex-shrink-0">🎟️</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold">這天尚未打卡，要使用補簽卡嗎？</p>
+                <p class="text-[11px] t-muted">可救回連續紀錄，保留小植物活力</p>
+              </div>
+            </div>
+            <button id="useFreezeCardBtn" type="button" class="px-3 py-2 rounded-xl t-primary-btn text-xs font-semibold whitespace-nowrap cursor-pointer active:scale-95">
+              使用補簽卡
+            </button>
+          </div>
+
+          <!-- 已補簽狀態橫幅 -->
+          <div id="frozenStatusBanner" class="hidden mb-4 p-3 rounded-2xl border flex items-center gap-2.5 animate-fade-up" style="background-color: var(--accent-soft); border-color: var(--accent);">
+            <span class="text-lg">🎟️</span>
+            <p class="text-xs font-medium t-accent-text">這天已使用補簽卡救回連續紀錄 ✨</p>
           </div>
 
           <!-- 全部完成提示橫幅 -->
-          <div id="celebrationBanner" class="hidden mb-4 p-3.5 rounded-2xl bg-peach-light border border-[#F2DEC9] text-ink text-sm flex items-center gap-3 animate-fade-up">
+          <div id="celebrationBanner" class="hidden mb-4 p-3.5 rounded-2xl border flex items-center gap-3 animate-fade-up" style="background-color: var(--accent-soft); border-color: var(--accent);">
             <span class="text-2xl">🎉</span>
             <div>
-              <p class="font-bold text-[#B86E3E]">今日目標全數達成！</p>
-              <p class="text-xs text-ink-muted mt-0.5">已獲得今日的小獎盃 🏆，繼續保持吧！</p>
+              <p class="font-bold text-sm t-accent-text">今日目標全數達成！</p>
+              <p class="text-xs t-muted mt-0.5">已獲得今日的小獎盃 🏆，繼續保持吧！</p>
             </div>
           </div>
 
           <!-- 習慣清單容器 -->
-          <div id="habitListContainer" class="space-y-3">
-            <!-- 由 JS 動態產生 -->
-          </div>
+          <div id="habitListContainer" class="space-y-3"></div>
 
-          <!-- 溫柔的空白引導畫面 -->
-          <div id="emptyHabitsState" class="text-center py-8 px-4 rounded-2xl bg-cream/70 border border-dashed border-[#DFD6C8]">
+          <!-- 空白引導畫面 -->
+          <div id="emptyHabitsState" class="text-center py-8 px-4 rounded-2xl border border-dashed" style="background-color: var(--bg-page); border-color: var(--border-strong);">
             <div class="text-4xl mb-2.5">🌱</div>
-            <p class="text-sm font-semibold text-ink">這裡還是乾淨的空白頁</p>
-            <p class="text-xs text-ink-muted mt-1 mb-4">建立第一個想養成的小習慣，開始累積屬於你的日系手帳吧！</p>
-            <button id="emptyAddBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-sage hover:bg-[#6d8c71] text-white text-xs font-medium shadow-soft-sm transition-all cursor-pointer active:scale-95">
+            <p class="text-sm font-semibold">這裡還是乾淨的空白頁</p>
+            <p class="text-xs t-muted mt-1 mb-4">建立第一個想養成的小習慣，開始累積屬於你的手帳吧！</p>
+            <button id="emptyAddBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl t-primary-btn text-xs font-medium cursor-pointer active:scale-95">
               <span>＋</span>
               <span>新增第一個習慣</span>
             </button>
           </div>
         </section>
 
-        <!-- 每日心情選擇與備註小日記 -->
-        <section class="bg-cream-card rounded-3xl p-5 sm:p-6 shadow-soft border border-[#EFE9DF]">
+        <!-- 每日心情與備註小日記 -->
+        <section class="t-card rounded-3xl p-5 sm:p-6">
           <div class="flex items-center justify-between mb-3.5">
             <div>
-              <h3 class="text-base font-bold text-ink">今日心情與備註</h3>
-              <p class="text-[11px] text-ink-light mt-0.5">記錄當天的狀態與小日記，內容會自動存檔</p>
+              <h3 class="text-base font-bold">今日心情與備註</h3>
+              <p class="text-[11px] t-light mt-0.5">記錄當天的狀態與小日記，內容會自動存檔</p>
             </div>
-            <span id="noteSavedIndicator" class="text-[11px] text-sage font-medium opacity-0 transition-opacity duration-300">
+            <span id="noteSavedIndicator" class="text-[11px] t-primary-text font-medium opacity-0 transition-opacity duration-300">
               ✓ 已自動存檔
             </span>
           </div>
 
-          <!-- 4 個心情按鈕 -->
-          <div id="moodButtonsContainer" class="grid grid-cols-4 gap-2 mb-3.5">
-            <!-- 由 JS 動態產生 -->
-          </div>
+          <div id="moodButtonsContainer" class="grid grid-cols-4 gap-2 mb-3.5"></div>
 
-          <!-- 備註小日記輸入框 -->
           <textarea
             id="dailyNoteInput"
             rows="3"
             placeholder="寫下今天的一句小日記吧..."
-            class="w-full px-4 py-3 rounded-2xl bg-cream border border-[#E7DFD3] focus:outline-none focus:ring-2 focus:ring-sage/40 focus:border-sage text-sm text-ink placeholder:text-ink-light resize-none transition-all"
+            class="w-full px-4 py-3 rounded-2xl t-input text-sm resize-none transition-all"
           ></textarea>
         </section>
-
       </div>
     </main>
   </div>
 
-  <!-- 5. 新增 / 編輯習慣彈窗 -->
-  <div id="habitModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#46413C]/35 modal-backdrop">
-    <div class="bg-cream-card w-full max-w-md rounded-3xl p-6 sm:p-7 shadow-2xl border border-[#EFE9DF] animate-fade-up">
+  <!-- 6. 新增 / 編輯習慣 Modal -->
+  <div id="habitModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 t-modal-bg">
+    <div class="t-card w-full max-w-md rounded-3xl p-6 sm:p-7 shadow-2xl animate-fade-up">
       <div class="flex items-center justify-between mb-5">
-        <h3 id="habitModalTitle" class="text-lg font-bold text-ink">新增一個好習慣</h3>
-        <button id="closeHabitModalBtn" type="button" class="w-8 h-8 rounded-full bg-cream hover:bg-cream-dark flex items-center justify-center text-ink-muted cursor-pointer">
+        <h3 id="habitModalTitle" class="text-lg font-bold">新增一個好習慣</h3>
+        <button id="closeHabitModalBtn" type="button" class="w-8 h-8 rounded-full t-btn-subtle flex items-center justify-center cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
           </svg>
@@ -410,55 +546,39 @@
 
       <form id="habitForm" class="space-y-5">
         <div>
-          <label for="habitNameInput" class="block text-sm font-medium text-ink mb-2">習慣名稱</label>
+          <label for="habitNameInput" class="block text-sm font-medium mb-2">習慣名稱</label>
           <input
             type="text"
             id="habitNameInput"
             placeholder="例如：每天喝水 2000ml、閱讀 20 分鐘"
             maxlength="24"
-            class="w-full px-4 py-3 rounded-2xl bg-cream border border-[#E5DDD1] focus:outline-none focus:ring-2 focus:ring-sage/45 focus:border-sage text-ink placeholder:text-ink-light text-sm transition-all"
+            class="w-full px-4 py-3 rounded-2xl t-input text-sm transition-all"
             required
           >
-          <p id="inputErrorMsg" class="hidden text-xs text-[#C96B59] mt-1.5">請輸入習慣名稱喔！</p>
+          <p id="inputErrorMsg" class="hidden text-xs mt-1.5" style="color: var(--danger-text);">請輸入習慣名稱喔！</p>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-2">
-            <label for="habitGoalInput" class="text-sm font-medium text-ink">本月目標天數</label>
-            <span class="text-xs font-semibold text-sage"><span id="habitGoalPreview">20</span> 天 / 月</span>
+            <label for="habitGoalInput" class="text-sm font-medium">本月目標天數</label>
+            <span class="text-xs font-semibold t-primary-text"><span id="habitGoalPreview">20</span> 天 / 月</span>
           </div>
           <div class="flex items-center gap-3">
-            <input
-              type="range"
-              id="habitGoalRange"
-              min="1"
-              max="31"
-              value="20"
-              class="flex-1 accent-[#7C9A82] cursor-pointer"
-            >
-            <input
-              type="number"
-              id="habitGoalInput"
-              min="1"
-              max="31"
-              value="20"
-              class="w-16 px-2.5 py-2 rounded-xl bg-cream border border-[#E5DDD1] text-center text-sm font-semibold text-ink focus:outline-none focus:border-sage"
-            >
+            <input type="range" id="habitGoalRange" min="1" max="31" value="20" class="flex-1 cursor-pointer" style="accent-color: var(--primary);">
+            <input type="number" id="habitGoalInput" min="1" max="31" value="20" class="w-16 px-2.5 py-2 rounded-xl t-input text-center text-sm font-semibold">
           </div>
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-ink mb-2.5">選擇代表色</label>
-          <div id="colorPalette" class="grid grid-cols-6 gap-3">
-            <!-- 由 JS 產生莫蘭迪色票 -->
-          </div>
+          <label class="block text-sm font-medium mb-2.5">選擇代表色</label>
+          <div id="colorPalette" class="grid grid-cols-6 gap-3"></div>
         </div>
 
         <div class="flex items-center gap-3 pt-2">
-          <button type="button" id="cancelHabitModalBtn" class="flex-1 py-3 rounded-2xl bg-cream hover:bg-cream-dark text-ink-muted font-medium text-sm transition-colors cursor-pointer">
+          <button type="button" id="cancelHabitModalBtn" class="flex-1 py-3 rounded-2xl t-btn-subtle font-medium text-sm cursor-pointer">
             取消
           </button>
-          <button type="submit" id="habitModalSubmitBtn" class="flex-1 py-3 rounded-2xl bg-sage hover:bg-[#6d8c71] active:scale-95 text-white font-medium text-sm shadow-soft-sm transition-all cursor-pointer">
+          <button type="submit" id="habitModalSubmitBtn" class="flex-1 py-3 rounded-2xl t-primary-btn font-medium text-sm cursor-pointer active:scale-95">
             建立習慣
           </button>
         </div>
@@ -466,47 +586,45 @@
     </div>
   </div>
 
-  <!-- 刪除確認彈窗 -->
-  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#46413C]/35 modal-backdrop">
-    <div class="bg-cream-card w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-[#EFE9DF] animate-fade-up text-center">
-      <div class="w-12 h-12 rounded-2xl bg-[#FCECE8] text-[#C96B59] flex items-center justify-center mx-auto mb-3 text-xl">
+  <!-- 刪除確認 Modal -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 t-modal-bg">
+    <div class="t-card w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-fade-up text-center">
+      <div class="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-3 text-xl" style="background-color: var(--danger-soft);">
         🗑️
       </div>
-      <h3 class="text-lg font-bold text-ink mb-1">確定要刪除這個習慣嗎？</h3>
-      <p id="deleteHabitNameText" class="text-sm text-ink-muted mb-5">刪除後，這個習慣的打卡紀錄也會一併移除。</p>
+      <h3 class="text-lg font-bold mb-1">確定要刪除這個習慣嗎？</h3>
+      <p id="deleteHabitNameText" class="text-sm t-muted mb-5">刪除後，這個習慣的打卡紀錄也會一併移除。</p>
       <div class="flex items-center gap-3">
-        <button id="cancelDeleteBtn" type="button" class="flex-1 py-2.5 rounded-2xl bg-cream hover:bg-cream-dark text-ink-muted font-medium text-sm transition-colors cursor-pointer">
+        <button id="cancelDeleteBtn" type="button" class="flex-1 py-2.5 rounded-2xl t-btn-subtle font-medium text-sm cursor-pointer">
           先不要
         </button>
-        <button id="confirmDeleteBtn" type="button" class="flex-1 py-2.5 rounded-2xl bg-[#D98272] hover:bg-[#C96B59] active:scale-95 text-white font-medium text-sm transition-all cursor-pointer">
+        <button id="confirmDeleteBtn" type="button" class="flex-1 py-2.5 rounded-2xl text-white font-medium text-sm cursor-pointer active:scale-95" style="background-color: var(--danger);">
           確定刪除
         </button>
       </div>
     </div>
   </div>
 
-  <!-- 6. 當日全數完成小獎盃慶祝彈窗 -->
-  <div id="trophyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#46413C]/40 modal-backdrop">
-    <div class="relative bg-cream-card w-full max-w-sm rounded-3xl p-7 shadow-2xl border border-[#F2DEC9] text-center overflow-hidden">
-      <!-- 簡易彩帶容器 -->
+  <!-- 7. 當日全數完成小獎盃慶祝彈窗 -->
+  <div id="trophyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 t-modal-bg">
+    <div class="relative t-card w-full max-w-sm rounded-3xl p-7 shadow-2xl text-center overflow-hidden" style="border-color: var(--accent);">
       <div id="confettiContainer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
-
       <div class="relative z-10">
-        <div class="w-24 h-24 rounded-full bg-peach-light border-4 border-[#F7E5D3] flex items-center justify-center mx-auto mb-4 text-5xl shadow-soft animate-trophy">
+        <div class="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4 text-5xl animate-trophy border-4" style="background-color: var(--accent-soft); border-color: var(--accent);">
           🏆
         </div>
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-light text-sage text-xs font-semibold mb-2">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mb-2" style="background-color: var(--primary-soft); color: var(--primary);">
           <span>✨</span> 今日大滿貫
         </div>
-        <h3 class="text-xl font-bold text-ink mb-2">太棒了！全數完成！</h3>
-        <p id="trophyDateText" class="text-sm text-ink-muted mb-6">
+        <h3 class="text-xl font-bold mb-2">太棒了！全數完成！</h3>
+        <p id="trophyDateText" class="text-sm t-muted mb-6">
           你已經完成了今天所有的好習慣，收下這座可愛的小獎盃吧！
         </p>
         <div class="flex flex-col gap-2">
-          <button id="closeTrophyBtn" type="button" class="w-full py-3 rounded-2xl bg-peach hover:bg-[#d8986a] active:scale-95 text-white font-semibold text-sm shadow-soft-sm transition-all cursor-pointer">
+          <button id="closeTrophyBtn" type="button" class="w-full py-3 rounded-2xl text-white font-semibold text-sm cursor-pointer active:scale-95" style="background-color: var(--accent);">
             收下小獎盃 🎉
           </button>
-          <button id="trophyGoShowcaseBtn" type="button" class="w-full py-2.5 rounded-2xl bg-cream hover:bg-cream-dark text-ink-muted font-medium text-xs transition-all cursor-pointer">
+          <button id="trophyGoShowcaseBtn" type="button" class="w-full py-2.5 rounded-2xl t-btn-subtle font-medium text-xs cursor-pointer">
             前往榮譽展示櫃查看收藏
           </button>
         </div>
@@ -514,67 +632,62 @@
     </div>
   </div>
 
-  <!-- 7. 🏆 榮譽展示櫃彈窗 -->
-  <div id="showcaseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-[#46413C]/40 modal-backdrop">
-    <div class="bg-cream-card w-full max-w-3xl max-h-[88vh] rounded-3xl shadow-2xl border border-[#EFE9DF] flex flex-col overflow-hidden animate-fade-up">
-      <!-- Header -->
-      <div class="p-5 sm:p-6 pb-4 border-b border-[#EFE9DF] flex items-start justify-between gap-4 bg-gradient-to-r from-[#FFF9F2] via-cream-card to-[#F4F8F4]">
+  <!-- 8. 🏆 榮譽展示櫃 Modal -->
+  <div id="showcaseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 t-modal-bg">
+    <div class="t-card w-full max-w-3xl max-h-[88vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-up">
+      <div class="p-5 sm:p-6 pb-4 t-border-bottom flex items-start justify-between gap-4">
         <div>
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-peach-light text-[#B86E3E] text-[11px] font-semibold mb-1.5">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold mb-1.5" style="background-color: var(--accent-soft); color: var(--accent-text);">
             <span>🏆</span> 榮譽收藏室
           </div>
-          <h3 class="text-xl sm:text-2xl font-bold text-ink">榮譽展示櫃</h3>
-          <p class="text-xs text-ink-muted mt-0.5">每一次的堅持都值得被溫柔收藏</p>
+          <h3 class="text-xl sm:text-2xl font-bold">榮譽展示櫃</h3>
+          <p class="text-xs t-muted mt-0.5">每一次的堅持都值得被溫柔收藏</p>
         </div>
-        <button id="closeShowcaseBtn" type="button" aria-label="關閉展示櫃" class="w-9 h-9 rounded-full bg-cream hover:bg-cream-dark flex items-center justify-center text-ink-muted transition-colors cursor-pointer flex-shrink-0">
+        <button id="closeShowcaseBtn" type="button" aria-label="關閉展示櫃" class="w-9 h-9 rounded-full t-btn-subtle flex items-center justify-center cursor-pointer flex-shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
           </svg>
         </button>
       </div>
 
-      <!-- Summary & Tabs -->
-      <div class="px-5 sm:px-6 pt-4 pb-3 border-b border-[#EFE9DF] bg-cream-card">
+      <div class="px-5 sm:px-6 pt-4 pb-3 t-border-bottom">
         <div class="grid grid-cols-2 gap-3 mb-4">
-          <div class="rounded-2xl bg-peach-light/60 border border-[#F2DEC9] px-4 py-3 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-xl shadow-soft-sm flex-shrink-0">🏆</div>
+          <div class="rounded-2xl px-4 py-3 flex items-center gap-3 border" style="background-color: var(--accent-soft); border-color: var(--border-color);">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl flex-shrink-0" style="background-color: var(--bg-card);">🏆</div>
             <div>
-              <p class="text-[11px] font-medium text-ink-muted">每日全數完成獎盃</p>
-              <p class="text-lg sm:text-xl font-bold text-ink"><span id="showcaseTrophyTotal">0</span> <span class="text-xs font-medium text-ink-muted">座</span></p>
+              <p class="text-[11px] font-medium t-muted">每日全數完成獎盃</p>
+              <p class="text-lg sm:text-xl font-bold"><span id="showcaseTrophyTotal">0</span> <span class="text-xs font-medium t-muted">座</span></p>
             </div>
           </div>
-          <div class="rounded-2xl bg-sage-light/70 border border-[#D4E2D6] px-4 py-3 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-xl shadow-soft-sm flex-shrink-0">🎖️</div>
+          <div class="rounded-2xl px-4 py-3 flex items-center gap-3 border" style="background-color: var(--primary-soft); border-color: var(--border-color);">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl flex-shrink-0" style="background-color: var(--bg-card);">🎖️</div>
             <div>
-              <p class="text-[11px] font-medium text-ink-muted"><span id="showcaseYearLabel">2027</span> 年度專屬徽章</p>
-              <p class="text-lg sm:text-xl font-bold text-ink"><span id="showcaseBadgeTotal">0</span> <span class="text-xs font-medium text-ink-muted">/ 12 枚</span></p>
+              <p class="text-[11px] font-medium t-muted"><span id="showcaseYearLabel">2027</span> 年度專屬徽章</p>
+              <p class="text-lg sm:text-xl font-bold"><span id="showcaseBadgeTotal">0</span> <span class="text-xs font-medium t-muted">/ 12 枚</span></p>
             </div>
           </div>
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="tabTrophiesBtn" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-ink text-white shadow-soft-sm">
+          <button id="tabTrophiesBtn" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer t-primary-btn">
             🏆 每日全數完成獎盃
           </button>
-          <button id="tabBadgesBtn" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-cream text-ink-muted hover:bg-cream-dark">
+          <button id="tabBadgesBtn" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer t-btn-subtle">
             🎖️ 年度 12 個月專屬徽章牆
           </button>
         </div>
       </div>
 
-      <!-- Content Area -->
-      <div class="p-5 sm:p-6 overflow-y-auto flex-1 bg-cream/40">
-        <!-- Tab 1: 每日獎盃 -->
+      <div class="p-5 sm:p-6 overflow-y-auto flex-1" style="background-color: var(--bg-page);">
         <div id="showcaseTrophiesPanel">
           <div id="showcaseTrophiesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
           <div id="showcaseTrophiesEmpty" class="text-center py-12">
             <div class="text-4xl mb-3 opacity-60">🏆</div>
-            <p class="text-sm font-semibold text-ink">尚未獲得每日獎盃</p>
-            <p class="text-xs text-ink-muted mt-1">新增習慣並完成當天所有項目，就會獲得你的第一座小獎盃喔！</p>
+            <p class="text-sm font-semibold">尚未獲得每日獎盃</p>
+            <p class="text-xs t-muted mt-1">新增習慣並完成當天所有項目，就會獲得你的第一座小獎盃喔！</p>
           </div>
         </div>
 
-        <!-- Tab 2: 12 個月專屬徽章牆 -->
         <div id="showcaseBadgesPanel" class="hidden">
           <div id="showcaseBadgesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"></div>
         </div>
@@ -584,17 +697,17 @@
 
   <script>
     // ==============================
-    // 常數設定與 localStorage 鍵名
+    // 常數設定
     // ==============================
-    const STORAGE_KEY = 'habit_tracker_pro_clean_v2';
+    const STORAGE_KEY = 'habit_tracker_ultimate_v1';
 
     const COLOR_PALETTE = [
-      { name: '鼠尾草綠',   hex: '#7C9A82', bgLight: '#ECF2ED' },
-      { name: '暖橘杏色',   hex: '#E5A97C', bgLight: '#FCF1E8' },
-      { name: '霧霾藍',     hex: '#84A0B5', bgLight: '#ECF1F5' },
-      { name: '奶茶棕',     hex: '#C2A385', bgLight: '#F5EFE9' },
-      { name: '乾燥玫瑰粉', hex: '#D19393', bgLight: '#F8EDED' },
-      { name: '薰衣草紫',   hex: '#9E8EB5', bgLight: '#F1EEF5' },
+      { name: '鼠尾草綠',   hex: '#7C9A82' },
+      { name: '暖橘杏色',   hex: '#E5A97C' },
+      { name: '霧霾藍',     hex: '#84A0B5' },
+      { name: '奶茶棕',     hex: '#C2A385' },
+      { name: '乾燥玫瑰粉', hex: '#DB7093' },
+      { name: '薰衣草紫',   hex: '#9E8EB5' },
     ];
 
     const MOOD_OPTIONS = [
@@ -605,7 +718,15 @@
     ];
 
     const WEEKDAY_NAMES = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-    const WEEKDAY_SHORT = ['日', '一', '二', '三', '四', '五', '六'];
+    const WEEKDAY_MON_FIRST = [
+      { jsDay: 1, label: '一' },
+      { jsDay: 2, label: '二' },
+      { jsDay: 3, label: '三' },
+      { jsDay: 4, label: '四' },
+      { jsDay: 5, label: '五' },
+      { jsDay: 6, label: '六' },
+      { jsDay: 0, label: '日' },
+    ];
 
     const MONTHLY_BADGES = [
       { icon: '❄️', name: '初冬暖陽徽章', desc: '為新的一年開啟溫暖的第一步！' },
@@ -623,14 +744,96 @@
     ];
 
     // ==============================
+    // Web Audio API 微音效引擎
+    // ==============================
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playCheckSound() {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(587.33, now); // D5
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.08); // A5
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.24);
+    }
+
+    function playFreezeSound() {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [659.25, 783.99, 1046.5, 1318.5]; // E5, G5, C6, E6
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + idx * 0.055;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.09, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.38);
+      });
+    }
+
+    function playTrophySound() {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const chord = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+      chord.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + idx * 0.07;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.6);
+      });
+    }
+
+    // ==============================
     // 應用程式狀態（完全空白起點）
     // ==============================
     let state = {
       habits: [],
-      records: {}, // { '2027-01-01': ['habitId'] }
-      notes: {},   // { '2027-01-01': { mood: 'happy', text: '...' } }
+      records: {},       // { '2027-01-01': ['habitId'] }
+      notes: {},         // { '2027-01-01': { mood: '', text: '' } }
+      frozenDates: [],   // ['2027-01-02', ...]
+      theme: 'cream',    // 'cream' | 'dark' | 'sakura'
+      soundEnabled: true,
       viewYear: 2027,
-      viewMonth: 0, // 0 = 一月
+      viewMonth: 0,      // 0 = 一月
       selectedDate: '2027-01-01',
       filterHabitId: 'all',
     };
@@ -639,15 +842,12 @@
     let editingHabitId = null;
     let habitIdToDelete = null;
     let noteSaveTimeout = null;
-    let activeShowcaseTab = 'trophies';
 
     // ==============================
-    // 日期與顏色工具函式
+    // 工具函式
     // ==============================
     function formatDateKey(year, monthIndex, day) {
-      const m = String(monthIndex + 1).padStart(2, '0');
-      const d = String(day).padStart(2, '0');
-      return `${year}-${m}-${d}`;
+      return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     }
 
     function parseDateKey(dateKey) {
@@ -667,15 +867,12 @@
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
-    function getColorBgLight(hex) {
-      const found = COLOR_PALETTE.find(c => c.hex === hex);
-      return found ? found.bgLight : hexToRgba(hex, 0.14);
-    }
-
     function showToast(message) {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
-      toast.className = 'bg-ink text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-2xl shadow-lg animate-fade-up flex items-center gap-2';
+      toast.className = 'text-xs sm:text-sm font-medium px-4 py-2.5 rounded-2xl shadow-lg animate-fade-up flex items-center gap-2';
+      toast.style.backgroundColor = 'var(--text-main)';
+      toast.style.color = 'var(--bg-card)';
       toast.textContent = message;
       container.appendChild(toast);
       setTimeout(() => {
@@ -694,20 +891,18 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.habits) && parsed.records) {
-            state.habits = parsed.habits;
-            state.records = parsed.records;
-            state.notes = parsed.notes || {};
-            return;
-          }
+          state.habits = Array.isArray(parsed.habits) ? parsed.habits : [];
+          state.records = parsed.records || {};
+          state.notes = parsed.notes || {};
+          state.frozenDates = Array.isArray(parsed.frozenDates) ? parsed.frozenDates : [];
+          state.theme = ['cream', 'dark', 'sakura'].includes(parsed.theme) ? parsed.theme : 'cream';
+          state.soundEnabled = typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true;
         }
       } catch (e) {
         console.warn('無法讀取 localStorage，使用空白狀態。', e);
       }
-      // 嚴格保持空白初始狀態
-      state.habits = [];
-      state.records = {};
-      state.notes = {};
+      applyTheme(state.theme, false);
+      updateSoundToggleUI();
     }
 
     function saveData() {
@@ -716,49 +911,65 @@
           habits: state.habits,
           records: state.records,
           notes: state.notes,
+          frozenDates: state.frozenDates,
+          theme: state.theme,
+          soundEnabled: state.soundEnabled,
         }));
       } catch (e) {
         console.warn('無法寫入 localStorage。', e);
       }
     }
 
-    // ==============================
-    // 統計計算函式
-    // ==============================
-    function getValidCompletedCountForHabitInMonth(habitId, year, monthIndex) {
-      const days = getDaysInMonth(year, monthIndex);
-      let count = 0;
-      for (let d = 1; d <= days; d++) {
-        const key = formatDateKey(year, monthIndex, d);
-        const list = state.records[key] || [];
-        if (list.includes(habitId)) count++;
-      }
-      return count;
+    function applyTheme(themeName, shouldSave = true) {
+      state.theme = themeName;
+      document.documentElement.setAttribute('data-theme', themeName);
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-set-theme') === themeName;
+        if (isActive) {
+          btn.style.backgroundColor = 'var(--bg-card)';
+          btn.style.color = 'var(--text-main)';
+          btn.style.boxShadow = 'var(--shadow-sm)';
+        } else {
+          btn.style.backgroundColor = 'transparent';
+          btn.style.color = 'var(--text-muted)';
+          btn.style.boxShadow = 'none';
+        }
+      });
+      if (shouldSave) saveData();
     }
 
-    function getActiveDatesSorted() {
-      return Object.keys(state.records).filter(dateKey => {
-        const list = state.records[dateKey] || [];
-        return list.some(id => state.habits.some(h => h.id === id));
-      }).sort();
+    function updateSoundToggleUI() {
+      document.getElementById('soundToggleIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+    }
+
+    // ==============================
+    // 核心計算：連續天數、補簽卡、小植物狀態、星期分析
+    // ==============================
+    function isDateActive(dateKey) {
+      if (state.frozenDates.includes(dateKey)) return true;
+      const list = state.records[dateKey] || [];
+      return list.some(id => state.habits.some(h => h.id === id));
+    }
+
+    function getAllActiveDatesSorted() {
+      if (state.habits.length === 0) return [];
+      const keys = new Set([...Object.keys(state.records), ...state.frozenDates]);
+      return Array.from(keys).filter(k => isDateActive(k)).sort();
     }
 
     function calculateCurrentStreak() {
-      if (state.habits.length === 0) return 0;
-      const activeDates = getActiveDatesSorted();
+      const activeDates = getAllActiveDatesSorted();
       if (activeDates.length === 0) return 0;
 
       let checkDate = parseDateKey(state.selectedDate);
-      const hasSelected = (state.records[state.selectedDate] || []).some(id => state.habits.some(h => h.id === id));
-      if (!hasSelected) {
+      if (!isDateActive(state.selectedDate)) {
         checkDate = parseDateKey(activeDates[activeDates.length - 1]);
       }
 
       let streak = 0;
       while (true) {
         const key = formatDateKey(checkDate.getFullYear(), checkDate.getMonth(), checkDate.getDate());
-        const list = state.records[key] || [];
-        if (list.some(id => state.habits.some(h => h.id === id))) {
+        if (isDateActive(key)) {
           streak++;
           checkDate.setDate(checkDate.getDate() - 1);
         } else {
@@ -768,25 +979,54 @@
       return streak;
     }
 
-    function calculateBestStreak() {
-      if (state.habits.length === 0) return 0;
-      const activeDates = getActiveDatesSorted();
-      if (activeDates.length === 0) return 0;
+    function calculateAvailableFreezeCards() {
+      // 每累積完成 7 天連續（非補簽）打卡自動獎勵 1 張，扣除已使用的補簽卡
+      if (state.habits.length === 0) return { available: 0, earned: 0, progressToNext: 0 };
+      const realCheckedDays = Object.keys(state.records).filter(k => {
+        const list = state.records[k] || [];
+        return list.some(id => state.habits.some(h => h.id === id));
+      }).length;
+      const earned = Math.floor(realCheckedDays / 7);
+      const used = state.frozenDates.length;
+      const available = Math.max(0, earned - used);
+      return { available, earned, progressToNext: realCheckedDays % 7 };
+    }
 
-      let best = 1;
-      let current = 1;
-      for (let i = 1; i < activeDates.length; i++) {
-        const prev = parseDateKey(activeDates[i - 1]);
-        const curr = parseDateKey(activeDates[i]);
-        const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
-        if (diffDays === 1) {
-          current++;
-          if (current > best) best = current;
-        } else if (diffDays > 1) {
-          current = 1;
-        }
+    function evaluatePlantStatus() {
+      if (state.habits.length === 0) {
+        return { mode: 'empty', icon: '🌱', title: '歡迎開始你的習慣旅程', pill: '空白起點', desc: '新增第一個習慣並開始打卡，小植物就會陪著你一起茁壯成長 ✨' };
       }
-      return best;
+      const activeDates = getAllActiveDatesSorted();
+      if (activeDates.length === 0) {
+        return { mode: 'ready', icon: '🌱', title: '小植物準備好發芽了', pill: '等待打卡', desc: '完成今天的第一次打卡，為小植物澆澆水吧 💧' };
+      }
+
+      // 檢查選取日期的前一天是否漏打卡（且前一天之前已經開始有紀錄）
+      const selDate = parseDateKey(state.selectedDate);
+      const prevDate = new Date(selDate);
+      prevDate.setDate(selDate.getDate() - 1);
+      const prevKey = formatDateKey(prevDate.getFullYear(), prevDate.getMonth(), prevDate.getDate());
+      const firstRecordDate = parseDateKey(activeDates[0]);
+      const currentStreak = calculateCurrentStreak();
+
+      if (prevDate >= firstRecordDate && !isDateActive(prevKey)) {
+        if (currentStreak >= 2) {
+          return { mode: 'healthy', icon: '🌱', title: '小植物恢復生氣勃勃！', pill: '活力滿滿', desc: '太棒了！你已連續打卡超過 2 天，小植物重新變得翠綠有精神 ✨' };
+        }
+        return { mode: 'wilted', icon: '🥀', title: '小植物枯萎了', pill: '需要救援', desc: '前一天不小心漏打卡且未使用補簽卡。連續打卡 2 天（或對前一天使用補簽卡）即可恢復生氣！', rescueKey: prevKey };
+      }
+
+      return { mode: 'healthy', icon: '🌿', title: '小植物生氣勃勃中', pill: '狀態極佳', desc: `目前已連續堅持 ${currentStreak} 天，繼續溫柔地灌溉你的好習慣吧 ✨` };
+    }
+
+    function getValidCompletedCountForHabitInMonth(habitId, year, monthIndex) {
+      const days = getDaysInMonth(year, monthIndex);
+      let count = 0;
+      for (let d = 1; d <= days; d++) {
+        const key = formatDateKey(year, monthIndex, d);
+        if ((state.records[key] || []).includes(habitId)) count++;
+      }
+      return count;
     }
 
     function calculateMonthlyStats() {
@@ -794,10 +1034,8 @@
       let completed = 0;
       let totalGoal = 0;
       state.habits.forEach(habit => {
-        const done = getValidCompletedCountForHabitInMonth(habit.id, state.viewYear, state.viewMonth);
-        const goal = Number(habit.goal) || getDaysInMonth(state.viewYear, state.viewMonth);
-        completed += done;
-        totalGoal += goal;
+        completed += getValidCompletedCountForHabitInMonth(habit.id, state.viewYear, state.viewMonth);
+        totalGoal += Number(habit.goal) || getDaysInMonth(state.viewYear, state.viewMonth);
       });
       const rate = totalGoal > 0 ? Math.min(100, Math.round((completed / totalGoal) * 100)) : 0;
       return { completed, totalGoal, rate };
@@ -814,20 +1052,14 @@
 
     function getMonthBadgeStatus(year, monthIndex) {
       const totalHabits = state.habits.length;
-      if (totalHabits === 0) {
-        return { unlocked: false, metCount: 0, totalHabits: 0 };
-      }
+      if (totalHabits === 0) return { unlocked: false, metCount: 0, totalHabits: 0 };
       let metCount = 0;
       state.habits.forEach(habit => {
         const done = getValidCompletedCountForHabitInMonth(habit.id, year, monthIndex);
         const goal = Number(habit.goal) || getDaysInMonth(year, monthIndex);
         if (done >= goal) metCount++;
       });
-      return {
-        unlocked: metCount === totalHabits,
-        metCount,
-        totalHabits,
-      };
+      return { unlocked: metCount === totalHabits, metCount, totalHabits };
     }
 
     function getUnlockedBadgeCountInYear(year) {
@@ -840,11 +1072,60 @@
     }
 
     // ==============================
-    // 畫面渲染：統計與當月專屬徽章
+    // 畫面渲染：小植物狀態、統計、星期分析、徽章
     // ==============================
+    function renderPlantStatus() {
+      const status = evaluatePlantStatus();
+      const card = document.getElementById('plantStatusCard');
+      const iconBox = document.getElementById('plantIconBox');
+      const title = document.getElementById('plantTitle');
+      const pill = document.getElementById('plantPill');
+      const desc = document.getElementById('plantDesc');
+      const actionArea = document.getElementById('plantActionArea');
+
+      iconBox.textContent = status.icon;
+      title.textContent = status.title;
+      pill.textContent = status.pill;
+      desc.textContent = status.desc;
+      actionArea.innerHTML = '';
+
+      if (status.mode === 'wilted') {
+        card.style.borderColor = 'var(--danger)';
+        iconBox.style.backgroundColor = 'var(--danger-soft)';
+        pill.style.backgroundColor = 'var(--danger-soft)';
+        pill.style.color = 'var(--danger-text)';
+
+        const freezeInfo = calculateAvailableFreezeCards();
+        if (status.rescueKey && freezeInfo.available > 0) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-3.5 py-2 rounded-2xl t-accent-btn text-xs font-semibold cursor-pointer active:scale-95';
+          btn.textContent = '🎟️ 前往補簽救援';
+          btn.addEventListener('click', () => {
+            const d = parseDateKey(status.rescueKey);
+            state.viewYear = d.getFullYear();
+            state.viewMonth = d.getMonth();
+            state.selectedDate = status.rescueKey;
+            renderAll();
+          });
+          actionArea.appendChild(btn);
+        }
+      } else {
+        card.style.borderColor = 'var(--border-color)';
+        iconBox.style.backgroundColor = 'var(--primary-soft)';
+        pill.style.backgroundColor = 'var(--bg-subtle)';
+        pill.style.color = 'var(--text-muted)';
+      }
+    }
+
     function renderStats() {
       document.getElementById('currentStreakCount').textContent = calculateCurrentStreak();
-      document.getElementById('bestStreakCount').textContent = calculateBestStreak();
+
+      const freezeInfo = calculateAvailableFreezeCards();
+      document.getElementById('freezeCardsCount').textContent = freezeInfo.available;
+      document.getElementById('freezeProgressText').textContent = state.habits.length === 0
+        ? '每累積打卡 7 天獎勵 1 張'
+        : `再打卡 ${7 - freezeInfo.progressToNext} 天獲得下 1 張`;
 
       const { completed, totalGoal, rate } = calculateMonthlyStats();
       document.getElementById('statsMonthLabel').textContent = `${state.viewYear} 年 ${state.viewMonth + 1} 月`;
@@ -852,60 +1133,63 @@
       document.getElementById('monthlyProgressBar').style.width = `${rate}%`;
       document.getElementById('monthlyRatioText').textContent = `已完成 ${completed} / ${totalGoal} 次目標`;
 
-      // 更新頂部榮譽展示櫃徽標（獎盃總數 + 年度已解鎖徽章總數）
-      const totalTrophies = getAllTrophyDates().length;
-      const totalBadges = getUnlockedBadgeCountInYear(state.viewYear);
-      document.getElementById('showcaseCounterBadge').textContent = totalTrophies + totalBadges;
+      // 榮譽展示櫃計數
+      document.getElementById('showcaseCounterBadge').textContent = getAllTrophyDates().length + getUnlockedBadgeCountInYear(state.viewYear);
 
-      // 本週完成次數迷你長條圖
-      renderWeeklyBarChart();
-      // 當月專屬徽章卡片
+      renderWeekdayChart();
       renderMonthlyBadgeCard();
     }
 
-    function renderWeeklyBarChart() {
-      const container = document.getElementById('weeklyBarChart');
+    function renderWeekdayChart() {
+      const container = document.getElementById('weekdayChart');
+      const bestLabel = document.getElementById('bestWeekdayText');
       container.innerHTML = '';
 
-      const baseDate = parseDateKey(state.selectedDate);
-      const dayOfWeek = baseDate.getDay();
-      const startOfWeek = new Date(baseDate);
-      startOfWeek.setDate(baseDate.getDate() - dayOfWeek);
+      const dayStats = WEEKDAY_MON_FIRST.map(item => ({ ...item, total: 0, done: 0 }));
+      const totalHabits = state.habits.length;
 
-      let counts = [];
-      let totalWeek = 0;
-      const maxPossible = Math.max(1, state.habits.length);
-
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(startOfWeek);
-        d.setDate(startOfWeek.getDate() + i);
-        const key = formatDateKey(d.getFullYear(), d.getMonth(), d.getDate());
-        const list = (state.records[key] || []).filter(id => state.habits.some(h => h.id === id));
-        counts.push({ count: list.length, isSelected: key === state.selectedDate, label: WEEKDAY_SHORT[i] });
-        totalWeek += list.length;
+      if (totalHabits > 0) {
+        const recordKeys = Object.keys(state.records);
+        recordKeys.forEach(key => {
+          const list = (state.records[key] || []).filter(id => state.habits.some(h => h.id === id));
+          const jsDay = parseDateKey(key).getDay();
+          const target = dayStats.find(s => s.jsDay === jsDay);
+          if (target) {
+            target.done += list.length;
+            target.total += totalHabits;
+          }
+        });
       }
 
-      document.getElementById('weeklyTotalBadge').textContent = `${totalWeek} 次`;
+      let bestRate = 0;
+      let bestDay = '';
 
-      counts.forEach(item => {
-        const heightPercent = item.count === 0 ? 12 : Math.min(100, Math.round((item.count / maxPossible) * 100));
+      dayStats.forEach(stat => {
+        const rate = stat.total > 0 ? Math.round((stat.done / stat.total) * 100) : 0;
+        if (rate > bestRate) {
+          bestRate = rate;
+          bestDay = stat.label;
+        }
+        const heightPct = rate === 0 ? 12 : Math.max(18, rate);
+
         const col = document.createElement('div');
         col.className = 'flex-1 flex flex-col items-center gap-1 h-full justify-end';
-
         const bar = document.createElement('div');
         bar.className = 'w-full max-w-[14px] rounded-full transition-all duration-300';
-        bar.style.height = `${heightPercent}%`;
-        bar.style.backgroundColor = item.count === 0 ? '#EAE3D7' : (item.isSelected ? '#E5A97C' : '#7C9A82');
-        bar.title = `${item.label}：完成 ${item.count} 個習慣`;
+        bar.style.height = `${heightPct}%`;
+        bar.style.backgroundColor = rate === 0 ? 'var(--bg-subtle)' : (rate >= 80 ? 'var(--primary)' : 'var(--accent)');
+        bar.title = `週${stat.label}：平均達成率 ${rate}%`;
 
-        const label = document.createElement('span');
-        label.className = `text-[10px] leading-none ${item.isSelected ? 'text-peach font-bold' : 'text-ink-light'}`;
-        label.textContent = item.label;
+        const lbl = document.createElement('span');
+        lbl.className = 'text-[10px] t-light leading-none';
+        lbl.textContent = stat.label;
 
         col.appendChild(bar);
-        col.appendChild(label);
+        col.appendChild(lbl);
         container.appendChild(col);
       });
+
+      bestLabel.textContent = bestRate > 0 ? `執行力最強：週${bestDay} (${bestRate}%)` : '尚未有打卡紀錄';
     }
 
     function renderMonthlyBadgeCard() {
@@ -915,27 +1199,31 @@
       const iconBox = document.getElementById('badgeIconBox');
       const pill = document.getElementById('badgeStatusPill');
       const subtitle = document.getElementById('badgeSubtitle');
-      const progressText = document.getElementById('badgeProgressText');
-      const progressBar = document.getElementById('badgeProgressBar');
 
       document.getElementById('badgeMonthTag').textContent = `${state.viewYear} 年 ${state.viewMonth + 1} 月`;
       document.getElementById('badgeTitle').textContent = badgeInfo.name;
       iconBox.textContent = badgeInfo.icon;
+      document.getElementById('badgeProgressText').textContent = `${status.metCount} / ${status.totalHabits} 項`;
 
-      progressText.textContent = `${status.metCount} / ${status.totalHabits} 項`;
       const pct = status.totalHabits > 0 ? Math.round((status.metCount / status.totalHabits) * 100) : 0;
-      progressBar.style.width = `${pct}%`;
+      document.getElementById('badgeProgressBar').style.width = `${pct}%`;
 
       if (status.unlocked) {
-        card.className = 'mb-7 rounded-3xl p-5 sm:p-6 shadow-soft border transition-all duration-500 bg-gradient-to-r from-[#FFF9F2] via-cream-card to-[#F2F7F3] border-[#F2DEC9] cursor-pointer badge-unlocked';
-        iconBox.className = 'w-16 h-16 rounded-3xl flex items-center justify-center text-3xl sm:text-4xl flex-shrink-0 transition-all duration-500 bg-peach-light border-2 border-[#F2DEC9] shadow-soft-sm';
-        pill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-peach text-white';
+        card.classList.add('badge-unlocked');
+        card.style.borderColor = 'var(--accent)';
+        iconBox.className = 'w-16 h-16 rounded-3xl flex items-center justify-center text-3xl sm:text-4xl flex-shrink-0 transition-all duration-500 border-2';
+        iconBox.style.backgroundColor = 'var(--accent-soft)';
+        iconBox.style.borderColor = 'var(--accent)';
+        pill.style.backgroundColor = 'var(--accent)';
+        pill.style.color = '#FFFFFF';
         pill.textContent = '✨ 已解鎖';
         subtitle.textContent = badgeInfo.desc;
       } else {
-        card.className = 'mb-7 rounded-3xl p-5 sm:p-6 shadow-soft border transition-all duration-500 bg-cream-card border-[#EFE9DF] cursor-pointer hover:border-peach/60';
-        iconBox.className = 'w-16 h-16 rounded-3xl flex items-center justify-center text-3xl sm:text-4xl flex-shrink-0 transition-all duration-500 bg-cream-dark grayscale opacity-60';
-        pill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cream-dark text-ink-muted';
+        card.classList.remove('badge-unlocked');
+        card.style.borderColor = 'var(--border-color)';
+        iconBox.className = 'w-16 h-16 rounded-3xl flex items-center justify-center text-3xl sm:text-4xl flex-shrink-0 transition-all duration-500 t-subtle grayscale opacity-60';
+        pill.style.backgroundColor = 'var(--bg-subtle)';
+        pill.style.color = 'var(--text-muted)';
         pill.textContent = '尚未解鎖';
         subtitle.textContent = status.totalHabits === 0
           ? '新增習慣並完成本月所有目標天數，即可點亮專屬徽章 ✨'
@@ -944,7 +1232,7 @@
     }
 
     // ==============================
-    // 畫面渲染：月曆篩選標籤與熱力圖
+    // 畫面渲染：月曆與篩選標籤
     // ==============================
     function renderFilterTabs() {
       const container = document.getElementById('filterTabsContainer');
@@ -953,9 +1241,7 @@
       const allBtn = document.createElement('button');
       allBtn.type = 'button';
       const isAll = state.filterHabitId === 'all';
-      allBtn.className = `px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
-        isAll ? 'bg-ink text-white shadow-soft-sm' : 'bg-cream text-ink-muted hover:bg-cream-dark'
-      }`;
+      allBtn.className = `px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${isAll ? 't-primary-btn' : 't-btn-subtle'}`;
       allBtn.textContent = '全部習慣';
       allBtn.addEventListener('click', () => {
         state.filterHabitId = 'all';
@@ -968,9 +1254,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         const isActive = state.filterHabitId === habit.id;
-        btn.className = `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
-          isActive ? 'text-white shadow-soft-sm' : 'bg-cream text-ink-muted hover:bg-cream-dark'
-        }`;
+        btn.className = `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${isActive ? 'text-white' : 't-btn-subtle'}`;
         if (isActive) btn.style.backgroundColor = habit.color;
 
         const dot = document.createElement('span');
@@ -979,7 +1263,6 @@
 
         const txt = document.createElement('span');
         txt.textContent = habit.name;
-
         btn.appendChild(dot);
         btn.appendChild(txt);
         btn.addEventListener('click', () => {
@@ -1001,7 +1284,6 @@
       const totalHabits = state.habits.length;
       const filterHabit = state.filterHabitId !== 'all' ? state.habits.find(h => h.id === state.filterHabitId) : null;
 
-      // 月初空白格
       for (let i = 0; i < firstDay; i++) {
         const empty = document.createElement('div');
         empty.className = 'aspect-square';
@@ -1011,71 +1293,78 @@
       for (let day = 1; day <= daysInMonth; day++) {
         const dateKey = formatDateKey(state.viewYear, state.viewMonth, day);
         const dayRecords = (state.records[dateKey] || []).filter(id => state.habits.some(h => h.id === id));
+        const isFrozen = state.frozenDates.includes(dateKey);
         const hasNote = state.notes[dateKey] && (state.notes[dateKey].mood || (state.notes[dateKey].text && state.notes[dateKey].text.trim()));
 
         const cell = document.createElement('button');
         cell.type = 'button';
         const isSelected = state.selectedDate === dateKey;
-        const ringClass = isSelected ? 'ring-2 ring-peach ring-offset-2 ring-offset-cream-card font-bold' : '';
+        cell.className = 'relative aspect-square rounded-2xl flex flex-col items-center justify-between p-1.5 sm:p-2 transition-all cursor-pointer active:scale-95';
 
-        cell.className = `relative aspect-square rounded-2xl flex flex-col items-center justify-between p-1.5 sm:p-2 transition-all cursor-pointer active:scale-95 ${ringClass}`;
+        if (isSelected) {
+          cell.style.outline = '2px solid var(--accent)';
+          cell.style.outlineOffset = '2px';
+        }
 
-        let numColorClass = 'text-ink';
+        let isDarkBg = false;
         if (filterHabit) {
-          const isDone = dayRecords.includes(filterHabit.id);
-          if (isDone) {
+          if (dayRecords.includes(filterHabit.id)) {
             cell.style.backgroundColor = filterHabit.color;
-            numColorClass = 'text-white';
+            isDarkBg = true;
           } else {
-            cell.classList.add('bg-cream', 'hover:bg-cream-dark');
+            cell.style.backgroundColor = 'var(--bg-page)';
           }
         } else {
           const ratio = totalHabits > 0 ? dayRecords.length / totalHabits : 0;
           if (dayRecords.length === 0) {
-            cell.classList.add('bg-cream', 'hover:bg-cream-dark');
+            cell.style.backgroundColor = isFrozen ? 'var(--accent-soft)' : 'var(--bg-page)';
           } else if (ratio >= 1) {
-            cell.style.backgroundColor = '#7C9A82';
-            numColorClass = 'text-white';
+            cell.style.backgroundColor = 'var(--heat-3)';
+            isDarkBg = true;
           } else if (ratio >= 0.5) {
-            cell.style.backgroundColor = '#C6D7C9';
+            cell.style.backgroundColor = 'var(--heat-2)';
           } else {
-            cell.style.backgroundColor = '#E9F0EA';
+            cell.style.backgroundColor = 'var(--heat-1)';
           }
         }
 
-        // 日期數字
         const numSpan = document.createElement('span');
-        numSpan.className = `text-xs sm:text-sm font-medium leading-none mt-0.5 ${numColorClass}`;
+        numSpan.className = 'text-xs sm:text-sm font-medium leading-none mt-0.5';
+        numSpan.style.color = isDarkBg ? (state.theme === 'dark' ? '#0F172A' : '#FFFFFF') : 'var(--text-main)';
         numSpan.textContent = day;
         cell.appendChild(numSpan);
 
-        // 右上角日記小圓點提示
         if (hasNote) {
           const noteDot = document.createElement('span');
           noteDot.className = 'w-1.5 h-1.5 rounded-full absolute top-1.5 right-1.5';
-          noteDot.style.backgroundColor = numColorClass === 'text-white' ? 'rgba(255,255,255,0.85)' : '#E5A97C';
+          noteDot.style.backgroundColor = isDarkBg ? '#FFFFFF' : 'var(--accent)';
           cell.appendChild(noteDot);
         }
 
-        // 下方習慣圓點
         const dotsWrap = document.createElement('div');
-        dotsWrap.className = 'flex flex-wrap items-center justify-center gap-0.5 sm:gap-1 mb-0.5 min-h-[6px]';
+        dotsWrap.className = 'flex flex-wrap items-center justify-center gap-0.5 sm:gap-1 mb-0.5 min-h-[10px]';
 
-        if (!filterHabit) {
+        if (isFrozen) {
+          const fBadge = document.createElement('span');
+          fBadge.className = 'text-[10px] leading-none';
+          fBadge.textContent = '🎟️';
+          fBadge.title = '已使用補簽卡';
+          dotsWrap.appendChild(fBadge);
+        } else if (!filterHabit) {
           dayRecords.slice(0, 5).forEach(hId => {
             const habit = state.habits.find(h => h.id === hId);
             if (habit) {
               const dot = document.createElement('span');
               dot.className = 'w-1.5 h-1.5 rounded-full';
-              dot.style.backgroundColor = numColorClass === 'text-white' ? '#FFFFFF' : habit.color;
+              dot.style.backgroundColor = isDarkBg ? '#FFFFFF' : habit.color;
               dotsWrap.appendChild(dot);
             }
           });
         } else if (dayRecords.includes(filterHabit.id)) {
-          const checkDot = document.createElement('span');
-          checkDot.className = 'text-[10px] text-white font-bold leading-none';
-          checkDot.textContent = '✓';
-          dotsWrap.appendChild(checkDot);
+          const ck = document.createElement('span');
+          ck.className = 'text-[10px] text-white font-bold leading-none';
+          ck.textContent = '✓';
+          dotsWrap.appendChild(ck);
         }
 
         cell.appendChild(dotsWrap);
@@ -1086,34 +1375,33 @@
         gridEl.appendChild(cell);
       }
 
-      // 圖例
       const legendEl = document.getElementById('calendarLegend');
       if (filterHabit) {
         legendEl.innerHTML = `
           <div class="flex items-center gap-2">
             <span>「${filterHabit.name}」專屬視角：</span>
-            <span class="w-3.5 h-3.5 rounded-md bg-cream border border-[#E5DDD1]"></span><span>未完成</span>
+            <span class="w-3.5 h-3.5 rounded-md border" style="background-color:var(--bg-page); border-color:var(--border-strong);"></span><span>未完成</span>
             <span class="w-3.5 h-3.5 rounded-md ml-1" style="background-color:${filterHabit.color}"></span><span>已完成</span>
           </div>
-          <span>點擊任一日期查看或補打卡</span>
+          <span>🎟️ 已補簽</span>
         `;
       } else {
         legendEl.innerHTML = `
           <div class="flex items-center gap-2">
             <span>完成度：</span>
-            <span class="w-3.5 h-3.5 rounded-md bg-cream border border-[#E5DDD1]" title="0%"></span>
-            <span class="w-3.5 h-3.5 rounded-md bg-[#E9F0EA]" title="部分完成"></span>
-            <span class="w-3.5 h-3.5 rounded-md bg-[#C6D7C9]" title="過半完成"></span>
-            <span class="w-3.5 h-3.5 rounded-md bg-sage" title="全數完成"></span>
-            <span class="ml-2 inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-peach"></span>有日記</span>
+            <span class="w-3.5 h-3.5 rounded-md border" style="background-color:var(--bg-page); border-color:var(--border-strong);"></span>
+            <span class="w-3.5 h-3.5 rounded-md" style="background-color:var(--heat-1);"></span>
+            <span class="w-3.5 h-3.5 rounded-md" style="background-color:var(--heat-2);"></span>
+            <span class="w-3.5 h-3.5 rounded-md" style="background-color:var(--heat-3);"></span>
+            <span class="ml-2 inline-flex items-center gap-1">🎟️ 補簽</span>
           </div>
-          <span>點擊任一日期查看或補打卡</span>
+          <span>點擊任一日期查看或補簽</span>
         `;
       }
     }
 
     // ==============================
-    // 畫面渲染：右側每日打卡清單與心情日記
+    // 畫面渲染：右側清單與心情日記
     // ==============================
     function renderDailyList(animatedHabitId = null) {
       const dateObj = parseDateKey(state.selectedDate);
@@ -1123,6 +1411,8 @@
       const container = document.getElementById('habitListContainer');
       const emptyState = document.getElementById('emptyHabitsState');
       const banner = document.getElementById('celebrationBanner');
+      const freezeBanner = document.getElementById('freezeActionBanner');
+      const frozenBanner = document.getElementById('frozenStatusBanner');
       const dailyBadge = document.getElementById('dailyBadge');
 
       container.innerHTML = '';
@@ -1130,13 +1420,17 @@
       if (state.habits.length === 0) {
         emptyState.classList.remove('hidden');
         banner.classList.add('hidden');
+        freezeBanner.classList.add('hidden');
+        frozenBanner.classList.add('hidden');
         dailyBadge.textContent = '0 / 0';
-        dailyBadge.className = 'px-3 py-1 rounded-full bg-cream-dark text-ink-muted text-xs font-semibold';
         return;
       }
 
       emptyState.classList.add('hidden');
       const dayRecords = state.records[state.selectedDate] || [];
+      const isFrozen = state.frozenDates.includes(state.selectedDate);
+      const freezeInfo = calculateAvailableFreezeCards();
+
       let completedToday = 0;
 
       state.habits.forEach(habit => {
@@ -1148,10 +1442,9 @@
         const pct = Math.min(100, Math.round((monthDone / goal) * 100));
 
         const card = document.createElement('div');
-        card.className = `group p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 cursor-pointer select-none ${
-          isDone ? 'border-transparent' : 'bg-cream border-[#EFE8DE] hover:border-[#DFD5C7]'
-        }`;
-        if (isDone) card.style.backgroundColor = getColorBgLight(habit.color);
+        card.className = 'group p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 cursor-pointer select-none';
+        card.style.backgroundColor = isDone ? hexToRgba(habit.color, 0.14) : 'var(--bg-page)';
+        card.style.borderColor = isDone ? 'transparent' : 'var(--border-color)';
 
         const topRow = document.createElement('div');
         topRow.className = 'flex items-center justify-between gap-3';
@@ -1168,29 +1461,26 @@
           checkCircle.innerHTML = `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"></path></svg>`;
         } else {
           checkCircle.style.border = `2px solid ${habit.color}`;
-          checkCircle.style.backgroundColor = '#FFFFFF';
+          checkCircle.style.backgroundColor = 'var(--bg-card)';
         }
 
         const titleWrap = document.createElement('div');
         titleWrap.className = 'min-w-0 flex-1';
         const nameEl = document.createElement('p');
-        nameEl.className = `text-sm sm:text-base font-medium truncate transition-all ${
-          isDone ? 'line-through text-ink-muted' : 'text-ink'
-        }`;
+        nameEl.className = `text-sm sm:text-base font-medium truncate transition-all ${isDone ? 'line-through t-muted' : ''}`;
         nameEl.textContent = habit.name;
         titleWrap.appendChild(nameEl);
 
         leftWrap.appendChild(checkCircle);
         leftWrap.appendChild(titleWrap);
 
-        // 編輯 / 刪除按鈕
         const actions = document.createElement('div');
         actions.className = 'flex items-center gap-1 flex-shrink-0';
 
         const editBtn = document.createElement('button');
         editBtn.type = 'button';
         editBtn.title = '編輯習慣';
-        editBtn.className = 'p-1.5 rounded-xl text-ink-light hover:text-ink hover:bg-white/80 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all cursor-pointer';
+        editBtn.className = 'p-1.5 rounded-xl t-light hover:opacity-100 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all cursor-pointer';
         editBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"></path></svg>`;
         editBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1200,7 +1490,7 @@
         const deleteBtn = document.createElement('button');
         deleteBtn.type = 'button';
         deleteBtn.title = '刪除習慣';
-        deleteBtn.className = 'p-1.5 rounded-xl text-ink-light hover:text-[#C96B59] hover:bg-white/80 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all cursor-pointer';
+        deleteBtn.className = 'p-1.5 rounded-xl t-light opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all cursor-pointer';
         deleteBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"></path></svg>`;
         deleteBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1209,19 +1499,17 @@
 
         actions.appendChild(editBtn);
         actions.appendChild(deleteBtn);
-
         topRow.appendChild(leftWrap);
         topRow.appendChild(actions);
 
-        // 本月目標進度條
         const progressWrap = document.createElement('div');
         progressWrap.className = 'mt-3 pl-10';
         progressWrap.innerHTML = `
-          <div class="flex items-center justify-between text-[11px] text-ink-muted mb-1">
+          <div class="flex items-center justify-between text-[11px] t-muted mb-1">
             <span>本月進度</span>
             <span class="font-semibold">${monthDone} / ${goal} 天 (${pct}%)</span>
           </div>
-          <div class="w-full h-1.5 bg-white/80 rounded-full overflow-hidden">
+          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-card);">
             <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background-color:${habit.color}"></div>
           </div>
         `;
@@ -1233,36 +1521,51 @@
       });
 
       dailyBadge.textContent = `${completedToday} / ${state.habits.length}`;
+
       if (completedToday === state.habits.length) {
         banner.classList.remove('hidden');
-        dailyBadge.className = 'px-3 py-1 rounded-full bg-sage text-white text-xs font-semibold';
+        dailyBadge.style.backgroundColor = 'var(--primary)';
+        dailyBadge.style.color = state.theme === 'dark' ? '#0F172A' : '#FFFFFF';
       } else {
         banner.classList.add('hidden');
-        dailyBadge.className = 'px-3 py-1 rounded-full bg-cream-dark text-ink-muted text-xs font-semibold';
+        dailyBadge.style.backgroundColor = 'var(--bg-subtle)';
+        dailyBadge.style.color = 'var(--text-muted)';
+      }
+
+      if (isFrozen) {
+        frozenBanner.classList.remove('hidden');
+        freezeBanner.classList.add('hidden');
+      } else if (completedToday === 0 && freezeInfo.available > 0) {
+        frozenBanner.classList.add('hidden');
+        freezeBanner.classList.remove('hidden');
+      } else {
+        frozenBanner.classList.add('hidden');
+        freezeBanner.classList.add('hidden');
       }
     }
 
     function toggleHabitRecord(habitId) {
-      if (!state.records[state.selectedDate]) {
-        state.records[state.selectedDate] = [];
-      }
+      if (!state.records[state.selectedDate]) state.records[state.selectedDate] = [];
       const list = state.records[state.selectedDate];
-      const wasAllCompleted = state.habits.length > 0 && state.habits.every(h => list.includes(h.id));
+      const wasAllDone = state.habits.length > 0 && state.habits.every(h => list.includes(h.id));
       const idx = list.indexOf(habitId);
 
       if (idx === -1) {
         list.push(habitId);
+        playCheckSound();
       } else {
         list.splice(idx, 1);
       }
 
       saveData();
+      renderPlantStatus();
       renderStats();
       renderCalendar();
       renderDailyList(habitId);
 
-      const isNowAllCompleted = state.habits.length > 0 && state.habits.every(h => (state.records[state.selectedDate] || []).includes(h.id));
-      if (!wasAllCompleted && isNowAllCompleted) {
+      const isNowAllDone = state.habits.length > 0 && state.habits.every(h => (state.records[state.selectedDate] || []).includes(h.id));
+      if (!wasAllDone && isNowAllDone) {
+        playTrophySound();
         openTrophyModal(state.selectedDate);
       }
     }
@@ -1277,17 +1580,15 @@
         const isActive = currentNote.mood === opt.id;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `py-2 rounded-2xl border flex flex-col items-center gap-0.5 transition-all cursor-pointer active:scale-95 ${
-          isActive ? 'bg-peach-light border-peach shadow-soft-sm' : 'bg-cream border-[#EFE8DE] hover:bg-cream-dark'
-        }`;
+        btn.className = 'py-2 rounded-2xl border flex flex-col items-center gap-0.5 transition-all cursor-pointer active:scale-95';
+        btn.style.backgroundColor = isActive ? 'var(--accent-soft)' : 'var(--bg-page)';
+        btn.style.borderColor = isActive ? 'var(--accent)' : 'var(--border-color)';
         btn.innerHTML = `
           <span class="text-xl">${opt.emoji}</span>
-          <span class="text-[11px] font-medium ${isActive ? 'text-[#B86E3E]' : 'text-ink-muted'}">${opt.label}</span>
+          <span class="text-[11px] font-medium" style="color: ${isActive ? 'var(--accent-text)' : 'var(--text-muted)'}">${opt.label}</span>
         `;
         btn.addEventListener('click', () => {
-          if (!state.notes[state.selectedDate]) {
-            state.notes[state.selectedDate] = { mood: '', text: '' };
-          }
+          if (!state.notes[state.selectedDate]) state.notes[state.selectedDate] = { mood: '', text: '' };
           state.notes[state.selectedDate].mood = isActive ? '' : opt.id;
           saveData();
           renderMoodAndNote();
@@ -1303,18 +1604,17 @@
     function flashNoteSaved() {
       const el = document.getElementById('noteSavedIndicator');
       el.style.opacity = '1';
-      setTimeout(() => { el.style.opacity = '0'; }, 1600);
+      setTimeout(() => { el.style.opacity = '0'; }, 1500);
     }
 
     // ==============================
-    // Modal：新增 / 編輯習慣
+    // Modals: 新增/編輯、刪除、獎盃、榮譽展示櫃
     // ==============================
     const habitModal = document.getElementById('habitModal');
     const habitNameInput = document.getElementById('habitNameInput');
     const habitGoalRange = document.getElementById('habitGoalRange');
     const habitGoalInput = document.getElementById('habitGoalInput');
     const habitGoalPreview = document.getElementById('habitGoalPreview');
-    const inputErrorMsg = document.getElementById('inputErrorMsg');
 
     function syncGoalInputs(val) {
       const clamped = Math.max(1, Math.min(31, Number(val) || 20));
@@ -1333,11 +1633,10 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.title = c.name;
-        btn.className = `w-10 h-10 rounded-2xl mx-auto transition-all cursor-pointer flex items-center justify-center ${
-          isSelected ? 'ring-2 ring-offset-2 ring-ink scale-110' : 'hover:scale-105'
-        }`;
+        btn.className = `w-10 h-10 rounded-2xl mx-auto transition-all cursor-pointer flex items-center justify-center ${isSelected ? 'scale-110 ring-2 ring-offset-2' : 'hover:scale-105'}`;
         btn.style.backgroundColor = c.hex;
         if (isSelected) {
+          btn.style.ringColor = 'var(--text-main)';
           btn.innerHTML = `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"></path></svg>`;
         }
         btn.addEventListener('click', () => {
@@ -1353,7 +1652,7 @@
       document.getElementById('habitModalTitle').textContent = '新增一個好習慣';
       document.getElementById('habitModalSubmitBtn').textContent = '建立習慣';
       habitNameInput.value = '';
-      inputErrorMsg.classList.add('hidden');
+      document.getElementById('inputErrorMsg').classList.add('hidden');
       selectedColorHex = COLOR_PALETTE[state.habits.length % COLOR_PALETTE.length].hex;
       syncGoalInputs(20);
       renderColorPalette();
@@ -1367,7 +1666,7 @@
       document.getElementById('habitModalTitle').textContent = '編輯習慣';
       document.getElementById('habitModalSubmitBtn').textContent = '儲存變更';
       habitNameInput.value = habit.name;
-      inputErrorMsg.classList.add('hidden');
+      document.getElementById('inputErrorMsg').classList.add('hidden');
       selectedColorHex = habit.color;
       syncGoalInputs(habit.goal || 20);
       renderColorPalette();
@@ -1381,9 +1680,6 @@
       habitModal.classList.remove('flex');
     }
 
-    // ==============================
-    // Modal：刪除確認
-    // ==============================
     const deleteModal = document.getElementById('deleteConfirmModal');
     function openDeleteModal(habit) {
       habitIdToDelete = habit.id;
@@ -1397,15 +1693,12 @@
       deleteModal.classList.remove('flex');
     }
 
-    // ==============================
-    // Modal：當日全數完成小獎盃慶祝彈窗
-    // ==============================
     const trophyModal = document.getElementById('trophyModal');
     function spawnConfetti() {
       const container = document.getElementById('confettiContainer');
       container.innerHTML = '';
-      const colors = ['#7C9A82', '#E5A97C', '#84A0B5', '#D19393', '#F2D27C'];
-      for (let i = 0; i < 24; i++) {
+      const colors = ['#7C9A82', '#E5A97C', '#84A0B5', '#DB7093', '#FBBF24'];
+      for (let i = 0; i < 26; i++) {
         const piece = document.createElement('div');
         piece.className = 'confetti-piece';
         piece.style.left = `${Math.random() * 100}%`;
@@ -1428,9 +1721,6 @@
       trophyModal.classList.remove('flex');
     }
 
-    // ==============================
-    // Modal：🏆 榮譽展示櫃
-    // ==============================
     const showcaseModal = document.getElementById('showcaseModal');
     const tabTrophiesBtn = document.getElementById('tabTrophiesBtn');
     const tabBadgesBtn = document.getElementById('tabBadgesBtn');
@@ -1449,15 +1739,14 @@
     }
 
     function switchShowcaseTab(tab) {
-      activeShowcaseTab = tab;
       if (tab === 'trophies') {
-        tabTrophiesBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-ink text-white shadow-soft-sm';
-        tabBadgesBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-cream text-ink-muted hover:bg-cream-dark';
+        tabTrophiesBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer t-primary-btn';
+        tabBadgesBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer t-btn-subtle';
         trophiesPanel.classList.remove('hidden');
         badgesPanel.classList.add('hidden');
       } else {
-        tabBadgesBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-ink text-white shadow-soft-sm';
-        tabTrophiesBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-cream text-ink-muted hover:bg-cream-dark';
+        tabBadgesBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer t-primary-btn';
+        tabTrophiesBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer t-btn-subtle';
         badgesPanel.classList.remove('hidden');
         trophiesPanel.classList.add('hidden');
       }
@@ -1466,12 +1755,10 @@
     function renderShowcaseContent() {
       const trophyDates = getAllTrophyDates();
       const unlockedYearBadges = getUnlockedBadgeCountInYear(state.viewYear);
-
       document.getElementById('showcaseTrophyTotal').textContent = trophyDates.length;
       document.getElementById('showcaseBadgeTotal').textContent = unlockedYearBadges;
       document.getElementById('showcaseYearLabel').textContent = state.viewYear;
 
-      // Tab 1: 每日獎盃清單
       const tGrid = document.getElementById('showcaseTrophiesGrid');
       const tEmpty = document.getElementById('showcaseTrophiesEmpty');
       tGrid.innerHTML = '';
@@ -1484,11 +1771,12 @@
           const d = parseDateKey(dateKey);
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'p-3.5 rounded-2xl bg-white border border-[#F2DEC9] hover:border-peach hover:shadow-soft-sm transition-all flex flex-col items-center text-center gap-1.5 cursor-pointer active:scale-95';
+          btn.className = 'p-3.5 rounded-2xl t-card hover:scale-[1.02] transition-all flex flex-col items-center text-center gap-1.5 cursor-pointer';
+          btn.style.borderColor = 'var(--accent)';
           btn.innerHTML = `
             <span class="text-2xl">🏆</span>
-            <span class="text-xs font-bold text-ink">${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}</span>
-            <span class="text-[10px] text-ink-muted">${WEEKDAY_NAMES[d.getDay()]}・點擊前往</span>
+            <span class="text-xs font-bold">${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}</span>
+            <span class="text-[10px] t-muted">${WEEKDAY_NAMES[d.getDay()]}・點擊前往</span>
           `;
           btn.addEventListener('click', () => {
             state.viewYear = d.getFullYear();
@@ -1501,33 +1789,28 @@
         });
       }
 
-      // Tab 2: 年度 12 個月專屬徽章牆
       const bGrid = document.getElementById('showcaseBadgesGrid');
       bGrid.innerHTML = '';
       MONTHLY_BADGES.forEach((badge, mIndex) => {
         const status = getMonthBadgeStatus(state.viewYear, mIndex);
         const card = document.createElement('div');
-        card.className = `p-4 rounded-2xl border flex flex-col items-center text-center transition-all ${
-          status.unlocked
-            ? 'bg-gradient-to-b from-[#FFF9F2] to-white border-[#F2DEC9] badge-unlocked'
-            : 'bg-cream border-[#EBE4D8]'
-        }`;
+        card.className = `p-4 rounded-2xl t-card flex flex-col items-center text-center transition-all ${status.unlocked ? 'badge-unlocked' : ''}`;
+        if (status.unlocked) card.style.borderColor = 'var(--accent)';
 
         card.innerHTML = `
-          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl mb-2.5 ${
-            status.unlocked ? 'bg-peach-light border border-[#F2DEC9]' : 'bg-cream-dark grayscale opacity-50'
-          }">${badge.icon}</div>
-          <span class="text-[11px] font-semibold text-ink-light">${mIndex + 1} 月</span>
-          <h4 class="text-xs sm:text-sm font-bold text-ink mt-0.5">${badge.name}</h4>
-          <span class="mt-2 text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${
-            status.unlocked ? 'bg-sage-light text-sage' : 'bg-cream-dark text-ink-muted'
-          }">${status.unlocked ? '✨ 已解鎖' : `進度 ${status.metCount}/${status.totalHabits}`}</span>
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl mb-2.5 ${status.unlocked ? '' : 'grayscale opacity-50'}" style="background-color: ${status.unlocked ? 'var(--accent-soft)' : 'var(--bg-subtle)'};">${badge.icon}</div>
+          <span class="text-[11px] font-semibold t-light">${mIndex + 1} 月</span>
+          <h4 class="text-xs sm:text-sm font-bold mt-0.5">${badge.name}</h4>
+          <span class="mt-2 text-[10px] font-semibold px-2.5 py-0.5 rounded-full" style="background-color: ${status.unlocked ? 'var(--primary-soft)' : 'var(--bg-subtle)'}; color: ${status.unlocked ? 'var(--primary)' : 'var(--text-muted)'};">
+            ${status.unlocked ? '✨ 已解鎖' : `進度 ${status.metCount}/${status.totalHabits}`}
+          </span>
         `;
         bGrid.appendChild(card);
       });
     }
 
     function renderAll() {
+      renderPlantStatus();
       renderStats();
       renderFilterTabs();
       renderCalendar();
@@ -1538,6 +1821,31 @@
     // ==============================
     // 事件綁定
     // ==============================
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyTheme(btn.getAttribute('data-set-theme'));
+        renderAll();
+      });
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      updateSoundToggleUI();
+      saveData();
+      if (state.soundEnabled) playCheckSound();
+      showToast(state.soundEnabled ? '已開啟微音效回饋 🔊' : '已切換為靜音模式 🔇');
+    });
+
+    document.getElementById('useFreezeCardBtn').addEventListener('click', () => {
+      const freezeInfo = calculateAvailableFreezeCards();
+      if (freezeInfo.available <= 0 || state.frozenDates.includes(state.selectedDate)) return;
+      state.frozenDates.push(state.selectedDate);
+      playFreezeSound();
+      saveData();
+      renderAll();
+      showToast('已使用 1 張補簽卡，連續紀錄已救回 🎟️✨');
+    });
+
     document.getElementById('openAddModalBtn').addEventListener('click', openAddHabitModal);
     document.getElementById('emptyAddBtn').addEventListener('click', openAddHabitModal);
     document.getElementById('closeHabitModalBtn').addEventListener('click', closeHabitModal);
@@ -1548,30 +1856,19 @@
       e.preventDefault();
       const name = habitNameInput.value.trim();
       if (!name) {
-        inputErrorMsg.classList.remove('hidden');
+        document.getElementById('inputErrorMsg').classList.remove('hidden');
         habitNameInput.focus();
         return;
       }
       const goal = Math.max(1, Math.min(31, Number(habitGoalInput.value) || 20));
-
       if (editingHabitId) {
         const target = state.habits.find(h => h.id === editingHabitId);
-        if (target) {
-          target.name = name;
-          target.color = selectedColorHex;
-          target.goal = goal;
-        }
+        if (target) { target.name = name; target.color = selectedColorHex; target.goal = goal; }
         showToast('已更新習慣設定 ✨');
       } else {
-        state.habits.push({
-          id: 'h_' + Date.now(),
-          name,
-          color: selectedColorHex,
-          goal,
-        });
+        state.habits.push({ id: 'h_' + Date.now(), name, color: selectedColorHex, goal });
         showToast('已新增好習慣 🌱');
       }
-
       saveData();
       closeHabitModal();
       renderAll();
@@ -1582,9 +1879,7 @@
     document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
       if (!habitIdToDelete) return;
       state.habits = state.habits.filter(h => h.id !== habitIdToDelete);
-      Object.keys(state.records).forEach(key => {
-        state.records[key] = state.records[key].filter(id => id !== habitIdToDelete);
-      });
+      Object.keys(state.records).forEach(k => { state.records[k] = state.records[k].filter(id => id !== habitIdToDelete); });
       if (state.filterHabitId === habitIdToDelete) state.filterHabitId = 'all';
       saveData();
       closeDeleteModal();
@@ -1593,10 +1888,7 @@
     });
 
     document.getElementById('closeTrophyBtn').addEventListener('click', closeTrophyModal);
-    document.getElementById('trophyGoShowcaseBtn').addEventListener('click', () => {
-      closeTrophyModal();
-      openShowcaseModal('trophies');
-    });
+    document.getElementById('trophyGoShowcaseBtn').addEventListener('click', () => { closeTrophyModal(); openShowcaseModal('trophies'); });
     trophyModal.addEventListener('click', (e) => { if (e.target === trophyModal) closeTrophyModal(); });
 
     document.getElementById('openShowcaseBtn').addEventListener('click', () => openShowcaseModal('trophies'));
@@ -1608,30 +1900,16 @@
 
     document.getElementById('prevMonthBtn').addEventListener('click', () => {
       state.viewMonth--;
-      if (state.viewMonth < 0) {
-        state.viewMonth = 11;
-        state.viewYear--;
-      }
-      renderStats();
-      renderCalendar();
-      renderDailyList();
+      if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
+      renderStats(); renderCalendar(); renderDailyList();
     });
-
     document.getElementById('nextMonthBtn').addEventListener('click', () => {
       state.viewMonth++;
-      if (state.viewMonth > 11) {
-        state.viewMonth = 0;
-        state.viewYear++;
-      }
-      renderStats();
-      renderCalendar();
-      renderDailyList();
+      if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
+      renderStats(); renderCalendar(); renderDailyList();
     });
-
     document.getElementById('jumpDefaultBtn').addEventListener('click', () => {
-      state.viewYear = 2027;
-      state.viewMonth = 0;
-      state.selectedDate = '2027-01-01';
+      state.viewYear = 2027; state.viewMonth = 0; state.selectedDate = '2027-01-01';
       renderAll();
     });
 
@@ -1639,9 +1917,7 @@
       const text = e.target.value;
       clearTimeout(noteSaveTimeout);
       noteSaveTimeout = setTimeout(() => {
-        if (!state.notes[state.selectedDate]) {
-          state.notes[state.selectedDate] = { mood: '', text: '' };
-        }
+        if (!state.notes[state.selectedDate]) state.notes[state.selectedDate] = { mood: '', text: '' };
         state.notes[state.selectedDate].text = text;
         saveData();
         renderCalendar();
