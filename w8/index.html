@@ -1112,7 +1112,7 @@
     <!-- 頂部導覽列 -->
     <header class="header">
       <div>
-        <div class="header-badge">🌸 奇幻花園版・純淨空白起點</div>
+        <div class="header-badge">🌸 奇幻花園版・純淨微習慣</div>
         <h1 class="header-title">習慣打卡養成月曆 Pro</h1>
       </div>
 
@@ -1237,14 +1237,14 @@
       <!-- 當月專屬徽章 -->
       <div id="monthlyBadgeCard" class="card highlight-card badge-card" role="button" tabindex="0" title="點擊查看年度 12 個月專屬徽章牆">
         <div style="display:flex; align-items:center; gap:14px;">
-          <div id="badgeIconBox" class="badge-icon-box">☕</div>
+          <div id="badgeIconBox" class="badge-icon-box">👑</div>
           <div style="min-width:0; flex:1;">
             <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
               <span id="badgeStatusPill" class="pill">尚未解鎖</span>
               <span id="badgeMonthTag" style="font-size:11px; color:var(--text-light);">2026 年 12 月</span>
             </div>
             <h3 id="badgeTitle" style="margin:0; font-size:16px; font-weight:700;">歲末榮耀徽章</h3>
-            <p id="badgeSubtitle" style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">新增習慣並達成所有月目標即可點亮 ✨</p>
+            <p id="badgeSubtitle" style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">達成所有習慣本月目標即可點亮 ✨</p>
           </div>
         </div>
         <div>
@@ -1345,8 +1345,8 @@
           <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:14px;">
             <div>
               <p style="margin:0 0 2px; font-size:12px; font-weight:600; color:var(--accent-text);">當日蓋章清單</p>
-              <h3 id="selectedDateTitle" style="margin:0; font-size:20px; font-weight:700;">2026 年 12 月 19 日</h3>
-              <p id="selectedDateSubtitle" style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">星期六・點擊右側圓圈蓋下印章</p>
+              <h3 id="selectedDateTitle" style="margin:0; font-size:20px; font-weight:700;">2026 年 12 月 21 日</h3>
+              <p id="selectedDateSubtitle" style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">星期一・點擊右側圓圈蓋下印章</p>
             </div>
             <span id="dailyBadge" class="pill" style="font-size:12px; padding:4px 10px;">0 / 0</span>
           </div>
@@ -1369,7 +1369,7 @@
 
           <div id="habitListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
 
-          <div id="emptyHabitsState" style="text-align:center; padding:28px 16px; border-radius:18px; background:var(--bg-page); border:1px dashed var(--border-strong);">
+          <div id="emptyHabitsState" class="hidden" style="text-align:center; padding:28px 16px; border-radius:18px; background:var(--bg-page); border:1px dashed var(--border-strong);">
             <div style="font-size:36px; margin-bottom:8px;">🌱</div>
             <p style="margin:0; font-size:14px; font-weight:700;">這裡還是乾淨的空白頁</p>
             <p style="margin:4px 0 14px; font-size:12px; color:var(--text-muted);">建立你的第一個習慣，體驗蓋章打卡與奇幻小花園！</p>
@@ -1552,55 +1552,103 @@
     // ==============================
     // 常數設定與 localStorage 鍵名
     // ==============================
-    const STORAGE_KEY = 'habit_tracker_garden_v1';
+    const STORAGE_KEY = 'habit_tracker_garden_v2';
+
+    const DEFAULT_HABITS = [
+      { id: 'h_default_1', name: '💧 喝一杯溫水',           color: '#84A0B5', goal: 25, stamp: '済' },
+      { id: 'h_default_2', name: '🧘 伸展肩頸 3 分鐘',      color: '#7C9A82', goal: 20, stamp: '讚' },
+      { id: 'h_default_3', name: '📖 閱讀 5 頁書',          color: '#E5A97C', goal: 20, stamp: '完' },
+      { id: 'h_default_4', name: '🌬️ 深呼吸 10 次',        color: '#9E8EB5', goal: 25, stamp: '◎' },
+      { id: 'h_default_5', name: '🌙 睡前放下手機 15 分鐘', color: '#D97A96', goal: 20, stamp: '★' },
+    ];
 
     const COLOR_PALETTE = [
-      { name: '鼠尾草綠', hex: '#7C9A82' },
-      { name: '暖橘杏色', hex: '#E5A97C' },
-      { name: '霧霾藍',   hex: '#84A0B5' },
-      { name: '奶茶棕',   hex: '#C2A385' },
-      { name: '櫻花粉',   hex: '#D97A96' },
-      { name: '薰衣草紫', hex: '#9E8EB5' },
+      { name: '鼠尾草綠',   hex: '#7C9A82' },
+      { name: '暖橘杏色',   hex: '#E5A97C' },
+      { name: '霧霾藍',     hex: '#84A0B5' },
+      { name: '奶茶棕',     hex: '#C2A385' },
+      { name: '櫻花粉',     hex: '#D97A96' },
+      { name: '薰衣草紫',   hex: '#9E8EB5' },
     ];
 
-    const STAMP_OPTIONS = ['済', '讚', '完', '★', '◎'];
+    const STAMP_STYLES = ['済', '讚', '完', '★', '◎'];
 
     const MOOD_OPTIONS = [
-      { id: 'ecstatic', emoji: '😄', label: '開心', color: '#F2C14E', positive: true },
-      { id: 'calm',     emoji: '😊', label: '平靜', color: '#7C9A82', positive: true },
-      { id: 'neutral',  emoji: '😐', label: '普通', color: '#9DB0C0', positive: false },
-      { id: 'tired',    emoji: '😴', label: '疲憊', color: '#B5A3C7', positive: false },
-      { id: 'down',     emoji: '😔', label: '低落', color: '#D98272', positive: false },
+      { id: 'amazing', emoji: '😄', label: '超開心', color: '#F2C14E', positive: true },
+      { id: 'happy',   emoji: '😊', label: '好心情', color: '#7C9A82', positive: true },
+      { id: 'calm',    emoji: '😐', label: '平靜',   color: '#9DB0C0', positive: false },
+      { id: 'tired',   emoji: '😴', label: '微累',   color: '#B5A3C7', positive: false },
+      { id: 'sad',     emoji: '😔', label: '低落',   color: '#D98272', positive: false },
     ];
 
-    const GARDEN_ITEMS = ['🌱', '🌿', '🪴', '🌷', '🌻', '🍄', '🌸', '🦋', '🐦', '🌳', '🐈', '🌼', '🌈'];
+    const GARDEN_ITEMS = [
+      '🌱', '🪴', '🌿', '🍀', '🌷', '🌻', '🌼', '🌸', '🍄', '🌳', '🦋', '🐦', '🐝', '🐈', '🦔', '🌈'
+    ];
 
-    const DEFAULT_LUCKY_QUOTES = [
-      '今天的你已經比昨天更閃耀了 ✨',
-      '微小的堅持，正在悄悄改變你的生活。',
-      '給自己一個溫柔的擁抱，今天做得真好！',
-      '慢慢來沒關係，有往前走就非常棒了。',
-      '願你的今晚像一杯熱可可一樣溫暖。',
+    const DEFAULT_QUOTES = [
+      '今天的你已經很棒了，記得給自己一個溫柔的擁抱！',
+      '微小的累積，正在悄悄把你帶往更好的地方。',
+      '好習慣不是壓力，而是每天送給自己的小禮物。',
+      '能堅持完成今天的清單，本身就是非常了不起的事！',
+      '允許自己慢慢來，只要還在往前走就很好。',
+      '你今天閃閃發光的樣子，連小花園都感受到了 ✨',
     ];
 
     const WEEKDAY_NAMES = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
     const WEEKDAY_MON_FIRST = [
-      { jsDay: 1, label: '一' }, { jsDay: 2, label: '二' }, { jsDay: 3, label: '三' },
-      { jsDay: 4, label: '四' }, { jsDay: 5, label: '五' }, { jsDay: 6, label: '六' },
+      { jsDay: 1, label: '一' },
+      { jsDay: 2, label: '二' },
+      { jsDay: 3, label: '三' },
+      { jsDay: 4, label: '四' },
+      { jsDay: 5, label: '五' },
+      { jsDay: 6, label: '六' },
       { jsDay: 0, label: '日' },
     ];
 
     const MONTHLY_BADGES = [
-      { icon: '❄️', name: '初冬暖陽徽章' }, { icon: '🌱', name: '早春萌芽徽章' },
-      { icon: '🌿', name: '春風和煦徽章' }, { icon: '🌸', name: '花開半夏徽章' },
-      { icon: '🌻', name: '微光初夏徽章' }, { icon: '☀️', name: '仲夏晴空徽章' },
-      { icon: '⭐', name: '盛夏繁星徽章' }, { icon: '🔥', name: '炙陽蛻變徽章' },
-      { icon: '🍂', name: '初秋微涼徽章' }, { icon: '🌾', name: '金秋收穫徽章' },
-      { icon: '☕', name: '暮秋沉澱徽章' }, { icon: '👑', name: '歲末榮耀徽章' },
+      { icon: '❄️', name: '初冬暖陽徽章' },
+      { icon: '🌱', name: '早春萌芽徽章' },
+      { icon: '🌿', name: '春風和煦徽章' },
+      { icon: '🌸', name: '花開半夏徽章' },
+      { icon: '🌻', name: '微光初夏徽章' },
+      { icon: '☀️', name: '仲夏晴空徽章' },
+      { icon: '⭐', name: '盛夏繁星徽章' },
+      { icon: '🔥', name: '炙陽蛻變徽章' },
+      { icon: '🍂', name: '初秋微涼徽章' },
+      { icon: '🌾', name: '金秋收穫徽章' },
+      { icon: '☕', name: '暮秋沉澱徽章' },
+      { icon: '👑', name: '歲末榮耀徽章' },
     ];
 
     // ==============================
-    // Web Audio API 音效合成器
+    // 應用程式狀態
+    // ==============================
+    const today = new Date();
+    const TODAY_KEY = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
+
+    let state = {
+      habits: [],
+      records: {},      // { 'YYYY-MM-DD': ['habitId'] }
+      notes: {},        // { 'YYYY-MM-DD': { mood: 'happy', text: '' } }
+      frozenDates: [],  // ['YYYY-MM-DD']
+      capsules: {},     // { 'YYYY-MM': { text: '...', sealed: true, opened: false } }
+      rewards: [],      // ['喝一杯手搖飲', ...]
+      theme: 'cream',
+      soundEnabled: true,
+      viewYear: today.getFullYear(),
+      viewMonth: today.getMonth(),
+      selectedDate: TODAY_KEY,
+      filterHabitId: 'all',
+    };
+
+    let selectedColorHex = COLOR_PALETTE[0].hex;
+    let selectedStampChar = STAMP_STYLES[0];
+    let editingHabitId = null;
+    let habitIdToDelete = null;
+    let noteSaveTimeout = null;
+
+    // ==============================
+    // Web Audio API 微音效合成
     // ==============================
     let audioCtx = null;
     function getAudioCtx() {
@@ -1614,34 +1662,24 @@
 
     function playStampSound() {
       if (!state.soundEnabled) return;
-      const ctx = getAudioCtx(); if (!ctx) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
       const now = ctx.currentTime;
-      // 蓋章悶響
-      const thud = ctx.createOscillator();
-      const thudGain = ctx.createGain();
-      thud.type = 'triangle';
-      thud.frequency.setValueAtTime(160, now);
-      thud.frequency.exponentialRampToValueAtTime(55, now + 0.08);
-      thudGain.gain.setValueAtTime(0.18, now);
-      thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-      thud.connect(thudGain); thudGain.connect(ctx.destination);
-      thud.start(now); thud.stop(now + 0.11);
-      // 清脆小叮聲
-      const chime = ctx.createOscillator();
-      const chimeGain = ctx.createGain();
-      chime.type = 'sine';
-      chime.frequency.setValueAtTime(740, now + 0.02);
-      chime.frequency.exponentialRampToValueAtTime(987.77, now + 0.1);
-      chimeGain.gain.setValueAtTime(0.001, now + 0.02);
-      chimeGain.gain.linearRampToValueAtTime(0.1, now + 0.035);
-      chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-      chime.connect(chimeGain); chimeGain.connect(ctx.destination);
-      chime.start(now + 0.02); chime.stop(now + 0.26);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(90, now + 0.06);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.1);
     }
 
-    function playSparkleSound() {
+    function playFreezeSound() {
       if (!state.soundEnabled) return;
-      const ctx = getAudioCtx(); if (!ctx) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
       const now = ctx.currentTime;
       [659.25, 783.99, 1046.5, 1318.5].forEach((freq, i) => {
         const osc = ctx.createOscillator();
@@ -1651,15 +1689,16 @@
         osc.frequency.setValueAtTime(freq, t);
         gain.gain.setValueAtTime(0.001, t);
         gain.gain.linearRampToValueAtTime(0.09, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
         osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(t); osc.stop(t + 0.38);
+        osc.start(t); osc.stop(t + 0.32);
       });
     }
 
     function playTrophySound() {
       if (!state.soundEnabled) return;
-      const ctx = getAudioCtx(); if (!ctx) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
       const now = ctx.currentTime;
       [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
         const osc = ctx.createOscillator();
@@ -1669,74 +1708,50 @@
         osc.frequency.setValueAtTime(freq, t);
         gain.gain.setValueAtTime(0.001, t);
         gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
         osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(t); osc.stop(t + 0.58);
+        osc.start(t); osc.stop(t + 0.55);
       });
     }
 
-    function playPaperSound() {
+    function playEnvelopeSound() {
       if (!state.soundEnabled) return;
-      const ctx = getAudioCtx(); if (!ctx) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
       const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(440, now);
-      osc.frequency.exponentialRampToValueAtTime(660, now + 0.16);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.08, now + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(now); osc.stop(now + 0.4);
+      [440, 554.37, 659.25].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const t = now + i * 0.09;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.08, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.38);
+      });
     }
-
-    // ==============================
-    // 狀態管理（嚴格空白起點）
-    // ==============================
-    const todayObj = new Date();
-    const todayKey = `${todayObj.getFullYear()}-${String(todayObj.getMonth() + 1).padStart(2, '0')}-${String(todayObj.getDate()).padStart(2, '0')}`;
-
-    let state = {
-      habits: [],
-      records: {},
-      notes: {},
-      frozenDates: [],
-      capsules: {},    // { '2026-12': { text: '...', sealed: true, opened: false } }
-      rewards: [],     // 使用者自訂獎勵清單
-      theme: 'cream',
-      soundEnabled: true,
-      viewYear: todayObj.getFullYear(),
-      viewMonth: todayObj.getMonth(),
-      selectedDate: todayKey,
-      filterHabitId: 'all',
-    };
-
-    let selectedColorHex = COLOR_PALETTE[0].hex;
-    let selectedStampText = STAMP_OPTIONS[0];
-    let editingHabitId = null;
-    let habitIdToDelete = null;
-    let noteSaveTimeout = null;
 
     // ==============================
     // 工具函式
     // ==============================
-    function formatDateKey(y, m, d) {
-      return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    function formatDateKey(y, mIdx, d) {
+      return `${y}-${String(mIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     }
-    function formatMonthKey(y, m) {
-      return `${y}-${String(m + 1).padStart(2, '0')}`;
+    function formatMonthKey(y, mIdx) {
+      return `${y}-${String(mIdx + 1).padStart(2, '0')}`;
     }
     function parseDateKey(key) {
       const [y, m, d] = key.split('-').map(Number);
       return new Date(y, m - 1, d);
     }
-    function getDaysInMonth(y, m) {
-      return new Date(y, m + 1, 0).getDate();
+    function getDaysInMonth(y, mIdx) {
+      return new Date(y, mIdx + 1, 0).getDate();
     }
     function hexToRgba(hex, alpha) {
       const c = hex.replace('#', '');
-      return `rgba(${parseInt(c.slice(0,2),16)}, ${parseInt(c.slice(2,4),16)}, ${parseInt(c.slice(4,6),16)}, ${alpha})`;
+      return `rgba(${parseInt(c.substring(0,2),16)}, ${parseInt(c.substring(2,4),16)}, ${parseInt(c.substring(4,6),16)}, ${alpha})`;
     }
     function showToast(msg) {
       const wrap = document.getElementById('toastContainer');
@@ -1746,11 +1761,14 @@
       wrap.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 260);
+        el.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => el.remove(), 300);
       }, 2200);
     }
 
+    // ==============================
+    // localStorage 存取
+    // ==============================
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1764,9 +1782,14 @@
           state.rewards = Array.isArray(p.rewards) ? p.rewards : [];
           state.theme = ['cream', 'dark', 'sakura'].includes(p.theme) ? p.theme : 'cream';
           state.soundEnabled = typeof p.soundEnabled === 'boolean' ? p.soundEnabled : true;
+        } else {
+          // 首次開啟：不建立任何假的過去打卡紀錄，但內建 5 個最簡單的微習慣
+          state.habits = DEFAULT_HABITS.map(h => ({ ...h }));
+          saveData();
         }
       } catch (e) {
         console.warn('無法讀取 localStorage', e);
+        state.habits = DEFAULT_HABITS.map(h => ({ ...h }));
       }
       applyTheme(state.theme, false);
       document.getElementById('soundToggleIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
@@ -1789,21 +1812,22 @@
       }
     }
 
-    function applyTheme(theme, persist = true) {
-      state.theme = theme;
-      document.documentElement.setAttribute('data-theme', theme);
+    function applyTheme(t, shouldSave = true) {
+      state.theme = t;
+      document.documentElement.setAttribute('data-theme', t);
       document.querySelectorAll('.theme-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === theme);
+        btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === t);
       });
-      if (persist) saveData();
+      if (shouldSave) saveData();
     }
 
     // ==============================
-    // 核心計算
+    // 核心統計與生態系計算
     // ==============================
     function isDateActive(dateKey) {
       if (state.frozenDates.includes(dateKey)) return true;
-      return (state.records[dateKey] || []).some(id => state.habits.some(h => h.id === id));
+      const list = state.records[dateKey] || [];
+      return list.some(id => state.habits.some(h => h.id === id));
     }
 
     function getAllActiveDatesSorted() {
@@ -1812,225 +1836,251 @@
       return Array.from(keys).filter(k => isDateActive(k)).sort();
     }
 
-    function getTotalCheckInsCount() {
-      if (state.habits.length === 0) return 0;
+    function getTotalCheckinsCount() {
       let total = 0;
       Object.keys(state.records).forEach(k => {
-        total += (state.records[k] || []).filter(id => state.habits.some(h => h.id === id)).length;
+        const list = state.records[k] || [];
+        total += list.filter(id => state.habits.some(h => h.id === id)).length;
       });
       return total;
     }
 
     function calculateCurrentStreak() {
-      const active = getAllActiveDatesSorted();
-      if (active.length === 0) return 0;
-      let d = parseDateKey(state.selectedDate);
-      if (!isDateActive(state.selectedDate)) d = parseDateKey(active[active.length - 1]);
+      const activeDates = getAllActiveDatesSorted();
+      if (activeDates.length === 0) return 0;
+      let checkDate = parseDateKey(state.selectedDate);
+      if (!isDateActive(state.selectedDate)) {
+        checkDate = parseDateKey(activeDates[activeDates.length - 1]);
+      }
       let streak = 0;
       while (true) {
-        const key = formatDateKey(d.getFullYear(), d.getMonth(), d.getDate());
-        if (isDateActive(key)) { streak++; d.setDate(d.getDate() - 1); }
-        else break;
+        const key = formatDateKey(checkDate.getFullYear(), checkDate.getMonth(), checkDate.getDate());
+        if (isDateActive(key)) {
+          streak++;
+          checkDate.setDate(checkDate.getDate() - 1);
+        } else break;
       }
       return streak;
     }
 
     function calculateFreezeCards() {
-      if (state.habits.length === 0) return { available: 0, progress: 0 };
-      const realDays = Object.keys(state.records).filter(k =>
+      if (state.habits.length === 0) return { available: 0, progressToNext: 0 };
+      const realCheckedDays = Object.keys(state.records).filter(k =>
         (state.records[k] || []).some(id => state.habits.some(h => h.id === id))
       ).length;
-      const earned = Math.floor(realDays / 7);
-      return { available: Math.max(0, earned - state.frozenDates.length), progress: realDays % 7 };
+      const earned = Math.floor(realCheckedDays / 7);
+      const available = Math.max(0, earned - state.frozenDates.length);
+      return { available, progressToNext: realCheckedDays % 7 };
     }
 
-    function getHabitMonthDone(habitId, y, m) {
-      const days = getDaysInMonth(y, m);
+    function evaluateGardenWeather() {
+      const activeDates = getAllActiveDatesSorted();
+      if (activeDates.length === 0) return { rainy: false, rescueKey: null };
+      const selDate = parseDateKey(state.selectedDate);
+      const prevDate = new Date(selDate);
+      prevDate.setDate(selDate.getDate() - 1);
+      const prevKey = formatDateKey(prevDate.getFullYear(), prevDate.getMonth(), prevDate.getDate());
+      const firstDate = parseDateKey(activeDates[0]);
+      const streak = calculateCurrentStreak();
+      if (prevDate >= firstDate && !isDateActive(prevKey) && streak < 2) {
+        return { rainy: true, rescueKey: prevKey };
+      }
+      return { rainy: false, rescueKey: null };
+    }
+
+    function getValidCompletedCountForHabitInMonth(habitId, y, mIdx) {
+      const days = getDaysInMonth(y, mIdx);
       let c = 0;
       for (let d = 1; d <= days; d++) {
-        if ((state.records[formatDateKey(y, m, d)] || []).includes(habitId)) c++;
+        if ((state.records[formatDateKey(y, mIdx, d)] || []).includes(habitId)) c++;
       }
       return c;
     }
 
-    function getMonthBadgeStatus(y, m) {
-      const total = state.habits.length;
-      if (total === 0) return { unlocked: false, met: 0, total: 0 };
-      let met = 0;
+    function calculateMonthlyStats() {
+      if (state.habits.length === 0) return { completed: 0, totalGoal: 0, rate: 0 };
+      let completed = 0, totalGoal = 0;
       state.habits.forEach(h => {
-        if (getHabitMonthDone(h.id, y, m) >= (Number(h.goal) || getDaysInMonth(y, m))) met++;
+        completed += getValidCompletedCountForHabitInMonth(h.id, state.viewYear, state.viewMonth);
+        totalGoal += Number(h.goal) || getDaysInMonth(state.viewYear, state.viewMonth);
       });
-      return { unlocked: met === total, met, total };
+      return { completed, totalGoal, rate: totalGoal > 0 ? Math.min(100, Math.round((completed / totalGoal) * 100)) : 0 };
     }
 
     function getAllTrophyDates() {
+      if (state.habits.length === 0) return [];
       const total = state.habits.length;
-      if (total === 0) return [];
       return Object.keys(state.records).filter(k =>
         (state.records[k] || []).filter(id => state.habits.some(h => h.id === id)).length === total
       ).sort();
     }
 
-    function getUnlockedBadgesInYear(y) {
+    function getMonthBadgeStatus(y, mIdx) {
+      const totalHabits = state.habits.length;
+      if (totalHabits === 0) return { unlocked: false, metCount: 0, totalHabits: 0 };
+      let metCount = 0;
+      state.habits.forEach(h => {
+        const done = getValidCompletedCountForHabitInMonth(h.id, y, mIdx);
+        const goal = Number(h.goal) || getDaysInMonth(y, mIdx);
+        if (done >= goal) metCount++;
+      });
+      return { unlocked: metCount === totalHabits, metCount, totalHabits };
+    }
+
+    function getUnlockedBadgeCountInYear(y) {
       let c = 0;
       for (let m = 0; m < 12; m++) if (getMonthBadgeStatus(y, m).unlocked) c++;
       return c;
     }
 
     // ==============================
-    // 畫面渲染：小花園生態系
+    // 畫面渲染：1. 奇幻小花園
     // ==============================
     function renderGarden() {
+      const totalCheckins = getTotalCheckinsCount();
+      const weather = evaluateGardenWeather();
       const card = document.getElementById('gardenCard');
       const weatherIcon = document.getElementById('gardenWeatherIcon');
       const statusPill = document.getElementById('gardenStatusPill');
-      const countText = document.getElementById('gardenCountText');
       const stage = document.getElementById('gardenStage');
       const rescueBtn = document.getElementById('gardenRescueBtn');
+      const countText = document.getElementById('gardenCountText');
 
-      const totalCheckIns = getTotalCheckInsCount();
-      countText.textContent = `已成長 ${totalCheckIns} 件生態`;
+      countText.textContent = `已成長 ${totalCheckins} 件生態`;
 
-      // 檢查前一天是否缺水枯萎
-      const active = getAllActiveDatesSorted();
-      const selDate = parseDateKey(state.selectedDate);
-      const prevDate = new Date(selDate); prevDate.setDate(selDate.getDate() - 1);
-      const prevKey = formatDateKey(prevDate.getFullYear(), prevDate.getMonth(), prevDate.getDate());
-      const streak = calculateCurrentStreak();
-      const isRainy = active.length > 0 && prevDate >= parseDateKey(active[0]) && !isDateActive(prevKey) && streak < 2;
-
-      rescueBtn.classList.add('hidden');
-      if (isRainy) {
+      if (weather.rainy) {
         card.classList.add('rainy');
         weatherIcon.textContent = '🌧️';
-        statusPill.textContent = '小花園有點缺水 / 枯萎了（連續打卡 2 天放晴）';
+        statusPill.textContent = '缺水陰雨（連續打卡 2 天放晴）';
         statusPill.classList.add('wilted');
-        if (calculateFreezeCards().available > 0) {
+        const freezeInfo = calculateFreezeCards();
+        if (freezeInfo.available > 0 && weather.rescueKey) {
           rescueBtn.classList.remove('hidden');
           rescueBtn.onclick = () => {
-            state.viewYear = prevDate.getFullYear();
-            state.viewMonth = prevDate.getMonth();
-            state.selectedDate = prevKey;
+            const d = parseDateKey(weather.rescueKey);
+            state.viewYear = d.getFullYear();
+            state.viewMonth = d.getMonth();
+            state.selectedDate = weather.rescueKey;
             renderAll();
           };
+        } else {
+          rescueBtn.classList.add('hidden');
         }
       } else {
         card.classList.remove('rainy');
-        weatherIcon.textContent = totalCheckIns > 0 ? '☀️' : '🌤️';
-        statusPill.textContent = totalCheckIns > 0 ? '晴朗蓬勃生長中' : '晴朗等待發芽';
+        weatherIcon.textContent = '☀️';
+        statusPill.textContent = totalCheckins === 0 ? '晴朗等待發芽' : '生氣勃勃・晴朗';
         statusPill.classList.remove('wilted');
+        rescueBtn.classList.add('hidden');
       }
 
       stage.innerHTML = '';
-      if (totalCheckIns === 0) {
-        stage.innerHTML = '<p class="garden-empty-text">每完成一次習慣打卡，花園裡就會長出新的植物或小動物喔 🌱</p>';
-        return;
-      }
-
-      const displayCount = Math.min(totalCheckIns, 28);
-      for (let i = 0; i < displayCount; i++) {
-        const span = document.createElement('span');
-        span.className = 'garden-item';
-        span.textContent = isRainy && i % 3 === 0 ? '🥀' : GARDEN_ITEMS[i % GARDEN_ITEMS.length];
-        span.title = `第 ${i + 1} 次打卡成長的生態`;
-        stage.appendChild(span);
-      }
-      if (totalCheckIns > 28) {
-        const more = document.createElement('span');
-        more.style.cssText = 'font-size:12px; font-weight:700; color:var(--text-muted); padding:0 4px;';
-        more.textContent = `+${totalCheckIns - 28}`;
-        stage.appendChild(more);
+      if (totalCheckins === 0) {
+        stage.innerHTML = `<p class="garden-empty-text">每完成一次習慣打卡，花園裡就會長出新的植物或小動物喔 🌱</p>`;
+      } else {
+        const displayCount = Math.min(totalCheckins, 24);
+        for (let i = 0; i < displayCount; i++) {
+          const span = document.createElement('span');
+          span.className = 'garden-item';
+          span.textContent = GARDEN_ITEMS[i % GARDEN_ITEMS.length];
+          span.title = `第 ${i + 1} 次打卡成長的生態`;
+          stage.appendChild(span);
+        }
+        if (totalCheckins > 24) {
+          const more = document.createElement('span');
+          more.className = 'pill primary';
+          more.textContent = `+${totalCheckins - 24} 件`;
+          stage.appendChild(more);
+        }
       }
     }
 
     // ==============================
-    // 畫面渲染：統計 + 星期分析 + 亮點卡
+    // 畫面渲染：統計數據與三大亮點
     // ==============================
     function renderStats() {
       document.getElementById('currentStreakCount').textContent = calculateCurrentStreak();
-      const freeze = calculateFreezeCards();
-      document.getElementById('freezeCardsCount').textContent = freeze.available;
+      const freezeInfo = calculateFreezeCards();
+      document.getElementById('freezeCardsCount').textContent = freezeInfo.available;
       document.getElementById('freezeProgressText').textContent = state.habits.length === 0
         ? '每連續 7 天自動獎勵 1 張'
-        : `再累積 ${7 - freeze.progress} 天獲得下 1 張`;
+        : `再打卡 ${7 - freezeInfo.progressToNext} 天獲得下 1 張`;
 
-      let done = 0, goalSum = 0;
-      state.habits.forEach(h => {
-        done += getHabitMonthDone(h.id, state.viewYear, state.viewMonth);
-        goalSum += Number(h.goal) || getDaysInMonth(state.viewYear, state.viewMonth);
-      });
-      const rate = goalSum > 0 ? Math.min(100, Math.round((done / goalSum) * 100)) : 0;
+      const { completed, totalGoal, rate } = calculateMonthlyStats();
       document.getElementById('statsMonthLabel').textContent = `${state.viewYear} 年 ${state.viewMonth + 1} 月`;
       document.getElementById('monthlyRate').textContent = rate;
       document.getElementById('monthlyProgressBar').style.width = `${rate}%`;
-      document.getElementById('monthlyRatioText').textContent = `已完成 ${done} / ${goalSum} 次目標`;
+      document.getElementById('monthlyRatioText').textContent = `已完成 ${completed} / ${totalGoal} 次目標`;
 
-      document.getElementById('showcaseCounterBadge').textContent =
-        getAllTrophyDates().length + getUnlockedBadgesInYear(state.viewYear);
+      document.getElementById('showcaseCounterBadge').textContent = getAllTrophyDates().length + getUnlockedBadgeCountInYear(state.viewYear);
 
       renderWeekdayChart();
       renderMonthlyBadgeCard();
       renderTimeCapsule();
-      renderMoodCorrelation();
+      renderMoodInsight();
     }
 
     function renderWeekdayChart() {
-      const wrap = document.getElementById('weekdayChart');
-      const bestTxt = document.getElementById('bestWeekdayText');
-      wrap.innerHTML = '';
-      const stats = WEEKDAY_MON_FIRST.map(x => ({ ...x, done: 0, total: 0 }));
-      const totalH = state.habits.length;
-      if (totalH > 0) {
+      const container = document.getElementById('weekdayChart');
+      const bestLabel = document.getElementById('bestWeekdayText');
+      container.innerHTML = '';
+
+      const stats = WEEKDAY_MON_FIRST.map(item => ({ ...item, total: 0, done: 0 }));
+      const totalHabits = state.habits.length;
+      if (totalHabits > 0) {
         Object.keys(state.records).forEach(k => {
-          const list = (state.records[k] || []).filter(id => state.habits.some(h => h.id === id));
+          const done = (state.records[k] || []).filter(id => state.habits.some(h => h.id === id)).length;
           const target = stats.find(s => s.jsDay === parseDateKey(k).getDay());
-          if (target) { target.done += list.length; target.total += totalH; }
+          if (target) { target.done += done; target.total += totalHabits; }
         });
       }
+
       let bestRate = 0, bestDay = '';
       stats.forEach(s => {
-        const r = s.total > 0 ? Math.round((s.done / s.total) * 100) : 0;
-        if (r > bestRate) { bestRate = r; bestDay = s.label; }
+        const rate = s.total > 0 ? Math.round((s.done / s.total) * 100) : 0;
+        if (rate > bestRate) { bestRate = rate; bestDay = s.label; }
         const col = document.createElement('div');
         col.className = 'weekday-col';
         const bar = document.createElement('div');
         bar.className = 'weekday-bar';
-        bar.style.height = `${r === 0 ? 12 : Math.max(18, r)}%`;
-        bar.style.backgroundColor = r === 0 ? 'var(--bg-subtle)' : (r >= 80 ? 'var(--primary)' : 'var(--accent)');
-        bar.title = `週${s.label}：平均達成率 ${r}%`;
+        bar.style.height = `${rate === 0 ? 12 : Math.max(18, rate)}%`;
+        bar.style.backgroundColor = rate === 0 ? 'var(--bg-subtle)' : (rate >= 80 ? 'var(--primary)' : 'var(--accent)');
+        bar.title = `週${s.label}：平均達成率 ${rate}%`;
         const lbl = document.createElement('span');
         lbl.className = 'weekday-lbl';
         lbl.textContent = s.label;
         col.appendChild(bar); col.appendChild(lbl);
-        wrap.appendChild(col);
+        container.appendChild(col);
       });
-      bestTxt.textContent = bestRate > 0 ? `最強：週${bestDay} (${bestRate}%)` : '尚未有打卡紀錄';
+      bestLabel.textContent = bestRate > 0 ? `執行力最強：週${bestDay} (${bestRate}%)` : '尚未有打卡紀錄';
     }
 
     function renderMonthlyBadgeCard() {
-      const info = MONTHLY_BADGES[state.viewMonth];
-      const st = getMonthBadgeStatus(state.viewYear, state.viewMonth);
+      const badge = MONTHLY_BADGES[state.viewMonth];
+      const status = getMonthBadgeStatus(state.viewYear, state.viewMonth);
       const card = document.getElementById('monthlyBadgeCard');
-      const box = document.getElementById('badgeIconBox');
+      const iconBox = document.getElementById('badgeIconBox');
       const pill = document.getElementById('badgeStatusPill');
       document.getElementById('badgeMonthTag').textContent = `${state.viewYear} 年 ${state.viewMonth + 1} 月`;
-      document.getElementById('badgeTitle').textContent = info.name;
-      box.textContent = info.icon;
-      document.getElementById('badgeProgressText').textContent = `${st.met} / ${st.total} 項`;
-      document.getElementById('badgeProgressBar').style.width = `${st.total ? Math.round((st.met / st.total) * 100) : 0}%`;
+      document.getElementById('badgeTitle').textContent = badge.name;
+      iconBox.textContent = badge.icon;
+      document.getElementById('badgeProgressText').textContent = `${status.metCount} / ${status.totalHabits} 項`;
+      document.getElementById('badgeProgressBar').style.width = `${status.totalHabits > 0 ? Math.round((status.metCount / status.totalHabits) * 100) : 0}%`;
 
-      card.classList.toggle('unlocked', st.unlocked);
-      box.classList.toggle('unlocked', st.unlocked);
-      if (st.unlocked) {
+      if (status.unlocked) {
+        card.classList.add('unlocked');
+        iconBox.classList.add('unlocked');
         pill.className = 'pill accent';
         pill.textContent = '✨ 已解鎖';
-        document.getElementById('badgeSubtitle').textContent = '恭喜你達成當月所有習慣目標！';
+        document.getElementById('badgeSubtitle').textContent = '恭喜你達成這個月所有的目標！';
       } else {
+        card.classList.remove('unlocked');
+        iconBox.classList.remove('unlocked');
         pill.className = 'pill';
         pill.textContent = '尚未解鎖';
-        document.getElementById('badgeSubtitle').textContent = st.total === 0
+        document.getElementById('badgeSubtitle').textContent = status.totalHabits === 0
           ? '新增習慣並達成所有月目標即可點亮 ✨'
-          : `再完成 ${st.total - st.met} 項習慣目標即可解鎖`;
+          : `再完成 ${status.totalHabits - status.metCount} 項習慣的本月目標就能解鎖！`;
       }
     }
 
@@ -2038,80 +2088,82 @@
     function renderTimeCapsule() {
       const mKey = formatMonthKey(state.viewYear, state.viewMonth);
       document.getElementById('capsuleMonthLabel').textContent = `${state.viewYear} 年 ${state.viewMonth + 1} 月`;
-      const cap = state.capsules[mKey];
+      const capsule = state.capsules[mKey];
       const draftView = document.getElementById('capsuleDraftView');
       const sealedView = document.getElementById('capsuleSealedView');
       const openedView = document.getElementById('capsuleOpenedView');
       const openBtn = document.getElementById('openCapsuleBtn');
       const hint = document.getElementById('capsuleUnlockHint');
 
-      draftView.classList.add('hidden');
-      sealedView.classList.add('hidden');
-      openedView.classList.add('hidden');
-
-      if (!cap) {
+      if (!capsule) {
         draftView.classList.remove('hidden');
+        sealedView.classList.add('hidden');
+        openedView.classList.add('hidden');
         document.getElementById('capsuleInput').value = '';
-        return;
-      }
-
-      if (cap.opened) {
+      } else if (capsule.opened) {
+        draftView.classList.add('hidden');
+        sealedView.classList.add('hidden');
         openedView.classList.remove('hidden');
-        document.getElementById('capsuleOpenedText').textContent = cap.text;
-        return;
-      }
-
-      sealedView.classList.remove('hidden');
-      const badgeUnlocked = getMonthBadgeStatus(state.viewYear, state.viewMonth).unlocked;
-      const lastDay = new Date(state.viewYear, state.viewMonth, getDaysInMonth(state.viewYear, state.viewMonth));
-      const canOpenByDate = todayObj >= lastDay;
-      if (badgeUnlocked || canOpenByDate) {
-        openBtn.classList.remove('hidden');
-        hint.textContent = badgeUnlocked ? '當月徽章已解鎖！現在可以拆開了 ✨' : '已到達月底，可以拆開信件了！';
+        document.getElementById('capsuleOpenedText').textContent = capsule.text;
       } else {
-        openBtn.classList.add('hidden');
-        hint.textContent = '解鎖當月徽章或到達月底最後一天即可拆開';
+        draftView.classList.add('hidden');
+        sealedView.classList.remove('hidden');
+        openedView.classList.add('hidden');
+
+        const badgeUnlocked = getMonthBadgeStatus(state.viewYear, state.viewMonth).unlocked;
+        const lastDay = new Date(state.viewYear, state.viewMonth, getDaysInMonth(state.viewYear, state.viewMonth));
+        const canOpen = badgeUnlocked || today >= lastDay;
+
+        if (canOpen) {
+          hint.textContent = '條件已達成！點擊拆開閱讀 ✨';
+          openBtn.classList.remove('hidden');
+        } else {
+          hint.textContent = '解鎖當月徽章或到達月底即可拆開';
+          openBtn.classList.add('hidden');
+        }
       }
     }
 
-    // 3. 情緒與習慣的「隱藏關聯」
-    function renderMoodCorrelation() {
+    // 3. 情緒與習慣隱藏關聯分析
+    function renderMoodInsight() {
       const box = document.getElementById('moodInsightBox');
       if (state.habits.length === 0) {
-        box.textContent = '記錄幾天習慣打卡與每日心情後，這裡會自動幫你分析出「哪個習慣最能帶來好心情」喔 ✨';
+        box.innerHTML = '新增習慣並記錄心情後，這裡會自動幫你找出「哪個習慣最能帶來好心情」喔 ✨';
         return;
       }
 
-      const positiveIds = MOOD_OPTIONS.filter(m => m.positive).map(m => m.id);
-      let bestHabit = null, bestPct = -1, bestDays = 0;
+      const positiveMoodIds = MOOD_OPTIONS.filter(m => m.positive).map(m => m.id);
+      let bestHabit = null, bestRate = -1, bestSamples = 0;
 
-      state.habits.forEach(h => {
-        let withMoodDays = 0, positiveDays = 0;
+      state.habits.forEach(habit => {
+        let totalWithMood = 0, positiveCount = 0;
         Object.keys(state.notes).forEach(dateKey => {
           const mood = state.notes[dateKey]?.mood;
           if (!mood) return;
-          if ((state.records[dateKey] || []).includes(h.id)) {
-            withMoodDays++;
-            if (positiveIds.includes(mood)) positiveDays++;
+          if ((state.records[dateKey] || []).includes(habit.id)) {
+            totalWithMood++;
+            if (positiveMoodIds.includes(mood)) positiveCount++;
           }
         });
-        if (withMoodDays >= 1) {
-          const pct = Math.round((positiveDays / withMoodDays) * 100);
-          if (pct > bestPct || (pct === bestPct && withMoodDays > bestDays)) {
-            bestPct = pct; bestHabit = h; bestDays = withMoodDays;
+        if (totalWithMood > 0) {
+          const rate = Math.round((positiveCount / totalWithMood) * 100);
+          if (rate > bestRate || (rate === bestRate && totalWithMood > bestSamples)) {
+            bestRate = rate;
+            bestHabit = habit;
+            bestSamples = totalWithMood;
           }
         }
       });
 
-      if (!bestHabit) {
-        box.textContent = '在右側「今日心情與小日記」點選心情並搭配打卡，系統就會算出你的隱藏關聯 ✨';
+      if (bestHabit) {
+        box.innerHTML = `<span>有完成 <strong style="color:${bestHabit.color};">「${bestHabit.name}」</strong> 的日子，你的好心情機率高達 <strong style="color:var(--primary); font-size:15px;">${bestRate}%</strong>（共分析 ${bestSamples} 天）！</span>`;
       } else {
-        box.innerHTML = `<span>有完成 <strong style="color:${bestHabit.color};">［${bestHabit.name}］</strong> 的日子（${bestDays} 天），你的好心情比例高達 <strong style="color:var(--primary); font-size:15px;">${bestPct}%</strong>！</span>`;
+        box.innerHTML = '記錄幾天習慣打卡與每日心情後，這裡會自動幫你分析出「哪個習慣最能帶來好心情」喔 ✨';
       }
     }
 
     // ==============================
-    // 畫面渲染：月曆
+    // 畫面渲染：月曆與清單
     // ==============================
     function renderFilterTabs() {
       const wrap = document.getElementById('filterTabsContainer');
@@ -2124,14 +2176,14 @@
       wrap.appendChild(allBtn);
 
       state.habits.forEach(h => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        const act = state.filterHabitId === h.id;
-        b.className = 'filter-pill';
-        if (act) { b.style.background = h.color; b.style.color = '#fff'; }
-        b.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${act ? '#fff' : h.color};"></span>${h.name}`;
-        b.onclick = () => { state.filterHabitId = h.id; renderFilterTabs(); renderCalendar(); };
-        wrap.appendChild(b);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = state.filterHabitId === h.id;
+        btn.className = 'filter-pill';
+        if (isActive) { btn.style.backgroundColor = h.color; btn.style.color = '#FFFFFF'; }
+        btn.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${isActive ? '#fff' : h.color};"></span><span>${h.name}</span>`;
+        btn.onclick = () => { state.filterHabitId = h.id; renderFilterTabs(); renderCalendar(); };
+        wrap.appendChild(btn);
       });
     }
 
@@ -2139,191 +2191,197 @@
       document.getElementById('calendarTitle').textContent = `${state.viewYear} 年 ${state.viewMonth + 1} 月`;
       const grid = document.getElementById('calendarGrid');
       grid.innerHTML = '';
+
       const firstDay = new Date(state.viewYear, state.viewMonth, 1).getDay();
-      const days = getDaysInMonth(state.viewYear, state.viewMonth);
-      const filterH = state.filterHabitId !== 'all' ? state.habits.find(h => h.id === state.filterHabitId) : null;
+      const daysInMonth = getDaysInMonth(state.viewYear, state.viewMonth);
+      const totalHabits = state.habits.length;
+      const filterHabit = state.filterHabitId !== 'all' ? state.habits.find(h => h.id === state.filterHabitId) : null;
 
       for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
 
-      for (let d = 1; d <= days; d++) {
-        const key = formatDateKey(state.viewYear, state.viewMonth, d);
-        const list = (state.records[key] || []).filter(id => state.habits.some(h => h.id === id));
-        const isFrozen = state.frozenDates.includes(key);
-        const hasNote = state.notes[key] && (state.notes[key].mood || (state.notes[key].text && state.notes[key].text.trim()));
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = formatDateKey(state.viewYear, state.viewMonth, day);
+        const dayRecords = (state.records[dateKey] || []).filter(id => state.habits.some(h => h.id === id));
+        const isFrozen = state.frozenDates.includes(dateKey);
+        const hasNote = state.notes[dateKey] && (state.notes[dateKey].mood || (state.notes[dateKey].text && state.notes[dateKey].text.trim()));
 
         const cell = document.createElement('button');
         cell.type = 'button';
-        cell.className = `cal-cell ${state.selectedDate === key ? 'selected' : ''}`;
+        cell.className = `cal-cell ${state.selectedDate === dateKey ? 'selected' : ''}`;
 
         let darkBg = false;
-        if (filterH) {
-          if (list.includes(filterH.id)) { cell.style.background = filterH.color; darkBg = true; }
+        if (filterHabit) {
+          if (dayRecords.includes(filterHabit.id)) { cell.style.backgroundColor = filterHabit.color; darkBg = true; }
         } else {
-          const ratio = state.habits.length > 0 ? list.length / state.habits.length : 0;
-          if (list.length === 0) { if (isFrozen) cell.style.background = 'var(--accent-soft)'; }
-          else if (ratio >= 1) { cell.style.background = 'var(--heat-3)'; darkBg = true; }
-          else if (ratio >= 0.5) cell.style.background = 'var(--heat-2)';
-          else cell.style.background = 'var(--heat-1)';
+          const ratio = totalHabits > 0 ? dayRecords.length / totalHabits : 0;
+          if (dayRecords.length === 0) {
+            if (isFrozen) cell.style.backgroundColor = 'var(--accent-soft)';
+          } else if (ratio >= 1) { cell.style.backgroundColor = 'var(--heat-3)'; darkBg = true; }
+          else if (ratio >= 0.5) cell.style.backgroundColor = 'var(--heat-2)';
+          else cell.style.backgroundColor = 'var(--heat-1)';
         }
 
         const num = document.createElement('span');
         num.className = 'cal-num';
-        num.style.color = darkBg ? 'var(--btn-on-primary)' : 'var(--text-main)';
-        num.textContent = d;
+        num.style.color = darkBg ? (state.theme === 'dark' ? '#10151C' : '#FFFFFF') : 'var(--text-main)';
+        num.textContent = day;
         cell.appendChild(num);
 
         if (hasNote) {
           const nd = document.createElement('span');
           nd.className = 'cal-note-dot';
-          if (darkBg) nd.style.background = '#FFFFFF';
+          if (darkBg) nd.style.backgroundColor = '#FFFFFF';
           cell.appendChild(nd);
         }
 
         const dots = document.createElement('div');
         dots.className = 'cal-dots';
         if (isFrozen) {
-          dots.innerHTML = '<span style="font-size:10px; line-height:1;">🎟️</span>';
-        } else if (!filterH) {
-          list.slice(0, 4).forEach(id => {
-            const h = state.habits.find(x => x.id === id);
+          dots.textContent = '🎟️';
+          dots.style.fontSize = '10px';
+        } else if (!filterHabit) {
+          dayRecords.slice(0, 5).forEach(hId => {
+            const h = state.habits.find(item => item.id === hId);
             if (h) {
-              const dt = document.createElement('span');
-              dt.className = 'cal-dot';
-              dt.style.background = darkBg ? '#FFFFFF' : h.color;
-              dots.appendChild(dt);
+              const d = document.createElement('span');
+              d.className = 'cal-dot';
+              d.style.backgroundColor = darkBg ? '#FFFFFF' : h.color;
+              dots.appendChild(d);
             }
           });
-        } else if (list.includes(filterH.id)) {
-          dots.innerHTML = '<span style="font-size:10px;color:#fff;font-weight:700;">✓</span>';
+        } else if (dayRecords.includes(filterHabit.id)) {
+          dots.innerHTML = `<span style="font-size:10px;color:#fff;font-weight:700;">✓</span>`;
         }
+
         cell.appendChild(dots);
-        cell.onclick = () => { state.selectedDate = key; renderAll(); };
+        cell.onclick = () => { state.selectedDate = dateKey; renderAll(); };
         grid.appendChild(cell);
       }
 
-      document.getElementById('calendarLegend').innerHTML = `
-        <div>完成度：<span class="legend-box" style="background:var(--bg-page);border:1px solid var(--border-strong);"></span>
-        <span class="legend-box" style="background:var(--heat-1);"></span>
-        <span class="legend-box" style="background:var(--heat-2);"></span>
-        <span class="legend-box" style="background:var(--heat-3);"></span>
-        <span style="margin-left:8px;">🎟️ 已補簽</span></div>
-        <span>點擊日期即可補蓋章</span>
-      `;
+      document.getElementById('calendarLegend').innerHTML = filterHabit
+        ? `<span>「${filterHabit.name}」專屬視角</span><span>🎟️ 已補簽</span>`
+        : `<span>完成度：<span class="legend-box" style="background:var(--bg-page);border:1px solid var(--border-strong);"></span> <span class="legend-box" style="background:var(--heat-1);"></span> <span class="legend-box" style="background:var(--heat-2);"></span> <span class="legend-box" style="background:var(--heat-3);"></span></span><span>🎟️ 已補簽</span>`;
     }
 
-    // ==============================
-    // 畫面渲染：右側蓋章清單 & 心情日記
-    // ==============================
-    function renderDailyList(stampedHabitId = null) {
-      const d = parseDateKey(state.selectedDate);
-      document.getElementById('selectedDateTitle').textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
-      document.getElementById('selectedDateSubtitle').textContent = `${WEEKDAY_NAMES[d.getDay()]}・點擊右側圓圈蓋下印章`;
+    function renderDailyList(animatedHabitId = null) {
+      const dObj = parseDateKey(state.selectedDate);
+      document.getElementById('selectedDateTitle').textContent = `${dObj.getFullYear()} 年 ${dObj.getMonth() + 1} 月 ${dObj.getDate()} 日`;
+      document.getElementById('selectedDateSubtitle').textContent = `${WEEKDAY_NAMES[dObj.getDay()]}・點擊左側圓圈蓋下印章`;
 
       const container = document.getElementById('habitListContainer');
       const empty = document.getElementById('emptyHabitsState');
-      const badge = document.getElementById('dailyBadge');
-      const celeb = document.getElementById('celebrationBanner');
-      const freezeBan = document.getElementById('freezeActionBanner');
-      const frozenBan = document.getElementById('frozenStatusBanner');
+      const banner = document.getElementById('celebrationBanner');
+      const freezeBanner = document.getElementById('freezeActionBanner');
+      const frozenBanner = document.getElementById('frozenStatusBanner');
+      const dailyBadge = document.getElementById('dailyBadge');
 
       container.innerHTML = '';
       if (state.habits.length === 0) {
         empty.classList.remove('hidden');
-        celeb.classList.add('hidden'); freezeBan.classList.add('hidden'); frozenBan.classList.add('hidden');
-        badge.textContent = '0 / 0';
+        banner.classList.add('hidden');
+        freezeBanner.classList.add('hidden');
+        frozenBanner.classList.add('hidden');
+        dailyBadge.textContent = '0 / 0';
         return;
       }
+
       empty.classList.add('hidden');
+      const dayRecords = state.records[state.selectedDate] || [];
+      const isFrozen = state.frozenDates.includes(state.selectedDate);
+      const freezeInfo = calculateFreezeCards();
+      let doneToday = 0;
 
-      const list = state.records[state.selectedDate] || [];
-      let doneCount = 0;
+      state.habits.forEach(habit => {
+        const isDone = dayRecords.includes(habit.id);
+        if (isDone) doneToday++;
+        const monthDone = getValidCompletedCountForHabitInMonth(habit.id, state.viewYear, state.viewMonth);
+        const goal = Number(habit.goal) || getDaysInMonth(state.viewYear, state.viewMonth);
+        const pct = Math.min(100, Math.round((monthDone / goal) * 100));
 
-      state.habits.forEach(h => {
-        const isDone = list.includes(h.id);
-        if (isDone) doneCount++;
-        const mDone = getHabitMonthDone(h.id, state.viewYear, state.viewMonth);
-        const goal = Number(h.goal) || getDaysInMonth(state.viewYear, state.viewMonth);
-        const pct = Math.min(100, Math.round((mDone / goal) * 100));
-
-        const card = document.createElement('div');
-        card.className = 'habit-item';
-        if (isDone) card.style.background = hexToRgba(h.color, 0.13);
-
-        const top = document.createElement('div');
-        top.className = 'habit-item-top';
-
-        const left = document.createElement('div');
-        left.className = 'habit-item-left';
-
-        // 5. 實體感日系印章槽
-        const stampSlot = document.createElement('div');
-        stampSlot.className = 'stamp-slot';
+        const item = document.createElement('div');
+        item.className = 'habit-item';
         if (isDone) {
-          stampSlot.style.borderStyle = 'solid';
-          stampSlot.style.borderColor = 'transparent';
-          stampSlot.style.background = 'transparent';
-          stampSlot.innerHTML = `<div class="stamp-mark ${stampedHabitId === h.id ? 'animate-stamp' : ''}" style="color:${h.color};">${h.stamp || '済'}</div>`;
-        } else {
-          stampSlot.innerHTML = `<span style="font-size:11px; color:var(--text-light);">${h.stamp || '済'}</span>`;
+          item.style.backgroundColor = hexToRgba(habit.color, 0.14);
+          item.style.borderColor = 'transparent';
         }
 
-        const nameEl = document.createElement('p');
-        nameEl.className = `habit-name ${isDone ? 'done' : ''}`;
-        nameEl.textContent = h.name;
-        left.appendChild(stampSlot); left.appendChild(nameEl);
+        const stampChar = habit.stamp || '済';
+        const stampHtml = isDone
+          ? `<div class="stamp-mark ${animatedHabitId === habit.id ? 'animate-stamp' : ''}" style="color:${habit.color};">${stampChar}</div>`
+          : `<div class="stamp-slot"></div>`;
 
-        const actions = document.createElement('div');
-        actions.className = 'habit-actions';
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button'; editBtn.className = 'icon-action-btn'; editBtn.textContent = '✎'; editBtn.title = '編輯';
-        editBtn.onclick = e => { e.stopPropagation(); openEditHabitModal(h); };
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button'; delBtn.className = 'icon-action-btn del'; delBtn.textContent = '🗑'; delBtn.title = '刪除';
-        delBtn.onclick = e => { e.stopPropagation(); openDeleteModal(h); };
-        actions.appendChild(editBtn); actions.appendChild(delBtn);
-
-        top.appendChild(left); top.appendChild(actions);
-
-        const prog = document.createElement('div');
-        prog.style.cssText = 'margin-top:10px; padding-left:52px;';
-        prog.innerHTML = `
-          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-bottom:4px;">
-            <span>本月進度</span><strong>${mDone} / ${goal} 天 (${pct}%)</strong>
+        item.innerHTML = `
+          <div class="habit-item-top">
+            <div class="habit-item-left">
+              ${stampHtml}
+              <div style="min-width:0; flex:1;">
+                <p class="habit-name ${isDone ? 'done' : ''}">${habit.name}</p>
+              </div>
+            </div>
+            <div class="habit-actions">
+              <button type="button" class="icon-action-btn edit-btn" title="編輯">✎</button>
+              <button type="button" class="icon-action-btn del del-btn" title="刪除">✕</button>
+            </div>
           </div>
-          <div class="progress-track" style="height:6px;">
-            <div class="progress-fill" style="width:${pct}%; background:${h.color};"></div>
+          <div style="margin-top:10px; padding-left:52px;">
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-bottom:4px;">
+              <span>本月進度</span>
+              <strong>${monthDone} / ${goal} 天 (${pct}%)</strong>
+            </div>
+            <div class="progress-track" style="height:6px; background:var(--bg-card);">
+              <div class="progress-fill" style="width:${pct}%; background:${habit.color};"></div>
+            </div>
           </div>
         `;
 
-        card.appendChild(top); card.appendChild(prog);
-        card.onclick = () => toggleHabit(h.id);
-        container.appendChild(card);
+        item.onclick = () => toggleHabitRecord(habit.id);
+        item.querySelector('.edit-btn').onclick = (e) => { e.stopPropagation(); openEditHabitModal(habit); };
+        item.querySelector('.del-btn').onclick = (e) => { e.stopPropagation(); openDeleteModal(habit); };
+        container.appendChild(item);
       });
 
-      badge.textContent = `${doneCount} / ${state.habits.length}`;
-      celeb.classList.toggle('hidden', doneCount !== state.habits.length);
+      dailyBadge.textContent = `${doneToday} / ${state.habits.length}`;
+      if (doneToday === state.habits.length) {
+        banner.classList.remove('hidden');
+        dailyBadge.className = 'pill primary';
+      } else {
+        banner.classList.add('hidden');
+        dailyBadge.className = 'pill';
+      }
 
-      const isFrozen = state.frozenDates.includes(state.selectedDate);
-      frozenBan.classList.toggle('hidden', !isFrozen);
-      freezeBan.classList.toggle('hidden', isFrozen || doneCount > 0 || calculateFreezeCards().available <= 0);
+      if (isFrozen) {
+        frozenBanner.classList.remove('hidden');
+        freezeBanner.classList.add('hidden');
+      } else if (doneToday === 0 && freezeInfo.available > 0) {
+        frozenBanner.classList.add('hidden');
+        freezeBanner.classList.remove('hidden');
+      } else {
+        frozenBanner.classList.add('hidden');
+        freezeBanner.classList.add('hidden');
+      }
     }
 
-    function toggleHabit(id) {
+    function toggleHabitRecord(habitId) {
       if (!state.records[state.selectedDate]) state.records[state.selectedDate] = [];
       const list = state.records[state.selectedDate];
-      const wasAll = state.habits.length > 0 && state.habits.every(h => list.includes(h.id));
-      const idx = list.indexOf(id);
-      if (idx === -1) { list.push(id); playStampSound(); }
-      else { list.splice(idx, 1); }
+      const wasAllDone = state.habits.length > 0 && state.habits.every(h => list.includes(h.id));
+      const idx = list.indexOf(habitId);
+
+      if (idx === -1) {
+        list.push(habitId);
+        playStampSound();
+      } else {
+        list.splice(idx, 1);
+      }
 
       saveData();
       renderGarden();
       renderStats();
       renderCalendar();
-      renderDailyList(idx === -1 ? id : null);
+      renderDailyList(habitId);
 
-      const isNowAll = state.habits.length > 0 && state.habits.every(h => (state.records[state.selectedDate] || []).includes(h.id));
-      if (!wasAll && isNowAll) {
+      const isNowAllDone = state.habits.length > 0 && state.habits.every(h => (state.records[state.selectedDate] || []).includes(h.id));
+      if (!wasAllDone && isNowAllDone) {
         playTrophySound();
         openTrophyModal(state.selectedDate);
       }
@@ -2331,61 +2389,74 @@
 
     function renderMoodAndNote() {
       const wrap = document.getElementById('moodButtonsContainer');
-      const cur = state.notes[state.selectedDate] || { mood: '', text: '' };
+      const input = document.getElementById('dailyNoteInput');
+      const note = state.notes[state.selectedDate] || { mood: '', text: '' };
       wrap.innerHTML = '';
+
       MOOD_OPTIONS.forEach(m => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = `mood-btn ${cur.mood === m.id ? 'active' : ''}`;
-        b.innerHTML = `<span class="mood-emoji">${m.emoji}</span><span class="mood-label">${m.label}</span>`;
-        b.onclick = () => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `mood-btn ${note.mood === m.id ? 'active' : ''}`;
+        btn.innerHTML = `<span class="mood-emoji">${m.emoji}</span><span class="mood-label">${m.label}</span>`;
+        btn.onclick = () => {
           if (!state.notes[state.selectedDate]) state.notes[state.selectedDate] = { mood: '', text: '' };
-          state.notes[state.selectedDate].mood = cur.mood === m.id ? '' : m.id;
+          state.notes[state.selectedDate].mood = note.mood === m.id ? '' : m.id;
           saveData();
           renderMoodAndNote();
+          renderMoodInsight();
           renderCalendar();
-          renderMoodCorrelation();
           flashSaved();
         };
-        wrap.appendChild(b);
+        wrap.appendChild(btn);
       });
-      document.getElementById('dailyNoteInput').value = cur.text || '';
+      input.value = note.text || '';
     }
 
     function flashSaved() {
       const el = document.getElementById('noteSavedIndicator');
       el.style.opacity = '1';
-      setTimeout(() => el.style.opacity = '0', 1400);
+      setTimeout(() => { el.style.opacity = '0'; }, 1500);
     }
 
     // ==============================
-    // Modal: 習慣 CRUD、獎勵清單、獎盃、榮譽展示櫃
+    // Modals: 新增/編輯習慣、刪除、獎盃+幸運籤、獎勵清單、榮譽展示櫃
     // ==============================
-    function renderColorPalette() {
-      const el = document.getElementById('colorPalette');
-      el.innerHTML = '';
+    const habitModal = document.getElementById('habitModal');
+    const habitNameInput = document.getElementById('habitNameInput');
+    const habitGoalRange = document.getElementById('habitGoalRange');
+    const habitGoalInput = document.getElementById('habitGoalInput');
+
+    function syncGoal(v) {
+      const c = Math.max(1, Math.min(31, Number(v) || 20));
+      habitGoalRange.value = c;
+      habitGoalInput.value = c;
+      document.getElementById('habitGoalPreview').textContent = c;
+    }
+    habitGoalRange.oninput = e => syncGoal(e.target.value);
+    habitGoalInput.oninput = e => syncGoal(e.target.value);
+
+    function renderColorAndStampPickers() {
+      const cp = document.getElementById('colorPalette');
+      cp.innerHTML = '';
       COLOR_PALETTE.forEach(c => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = `color-swatch ${selectedColorHex === c.hex ? 'active' : ''}`;
-        b.style.background = c.hex;
-        b.title = c.name;
+        b.style.backgroundColor = c.hex;
         b.textContent = selectedColorHex === c.hex ? '✓' : '';
-        b.onclick = () => { selectedColorHex = c.hex; renderColorPalette(); };
-        el.appendChild(b);
+        b.onclick = () => { selectedColorHex = c.hex; renderColorAndStampPickers(); };
+        cp.appendChild(b);
       });
-    }
 
-    function renderStampChoices() {
-      const el = document.getElementById('stampChoices');
-      el.innerHTML = '';
-      STAMP_OPTIONS.forEach(s => {
+      const sp = document.getElementById('stampChoices');
+      sp.innerHTML = '';
+      STAMP_STYLES.forEach(st => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = `stamp-choice-btn ${selectedStampText === s ? 'active' : ''}`;
-        b.textContent = s;
-        b.onclick = () => { selectedStampText = s; renderStampChoices(); };
-        el.appendChild(b);
+        b.className = `stamp-choice-btn ${selectedStampChar === st ? 'active' : ''}`;
+        b.textContent = st;
+        b.onclick = () => { selectedStampChar = st; renderColorAndStampPickers(); };
+        sp.appendChild(b);
       });
     }
 
@@ -2393,46 +2464,34 @@
       editingHabitId = null;
       document.getElementById('habitModalTitle').textContent = '新增一個好習慣';
       document.getElementById('habitModalSubmitBtn').textContent = '建立習慣';
-      document.getElementById('habitNameInput').value = '';
+      habitNameInput.value = '';
       selectedColorHex = COLOR_PALETTE[state.habits.length % COLOR_PALETTE.length].hex;
-      selectedStampText = STAMP_OPTIONS[0];
+      selectedStampChar = STAMP_STYLES[state.habits.length % STAMP_STYLES.length];
       syncGoal(20);
-      renderColorPalette(); renderStampChoices();
-      document.getElementById('habitModal').classList.add('open');
+      renderColorAndStampPickers();
+      habitModal.classList.add('open');
+      setTimeout(() => habitNameInput.focus(), 60);
     }
 
     function openEditHabitModal(h) {
       editingHabitId = h.id;
       document.getElementById('habitModalTitle').textContent = '編輯習慣';
       document.getElementById('habitModalSubmitBtn').textContent = '儲存變更';
-      document.getElementById('habitNameInput').value = h.name;
+      habitNameInput.value = h.name;
       selectedColorHex = h.color;
-      selectedStampText = h.stamp || STAMP_OPTIONS[0];
+      selectedStampChar = h.stamp || '済';
       syncGoal(h.goal || 20);
-      renderColorPalette(); renderStampChoices();
-      document.getElementById('habitModal').classList.add('open');
-    }
-
-    function syncGoal(val) {
-      const v = Math.max(1, Math.min(31, Number(val) || 20));
-      document.getElementById('habitGoalRange').value = v;
-      document.getElementById('habitGoalInput').value = v;
-      document.getElementById('habitGoalPreview').textContent = v;
+      renderColorAndStampPickers();
+      habitModal.classList.add('open');
     }
 
     function openDeleteModal(h) {
       habitIdToDelete = h.id;
-      document.getElementById('deleteHabitNameText').textContent = `確定要刪除「${h.name}」嗎？它的打卡紀錄也會一併移除。`;
+      document.getElementById('deleteHabitNameText').textContent = `確定要刪除「${h.name}」嗎？它的打卡紀錄也會一併移除喔。`;
       document.getElementById('deleteModal').classList.add('open');
     }
 
-    function openTrophyModal(dateKey) {
-      const d = parseDateKey(dateKey);
-      document.getElementById('trophyDateText').textContent = `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} 的所有習慣都蓋完章囉！`;
-      const pool = state.rewards.length > 0 ? state.rewards : DEFAULT_LUCKY_QUOTES;
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-      document.getElementById('luckySlipText').textContent = pick;
-
+    function spawnConfetti() {
       const c = document.getElementById('confettiContainer');
       c.innerHTML = '';
       const colors = ['#7C9A82', '#E5A97C', '#84A0B5', '#D97A96', '#F2C14E'];
@@ -2440,110 +2499,138 @@
         const p = document.createElement('div');
         p.className = 'confetti-piece';
         p.style.left = `${Math.random() * 100}%`;
-        p.style.background = colors[i % colors.length];
-        p.style.animationDelay = `${Math.random() * 0.4}s`;
+        p.style.backgroundColor = colors[i % colors.length];
+        p.style.animationDelay = `${Math.random() * 0.45}s`;
         c.appendChild(p);
       }
+    }
+
+    function openTrophyModal(dateKey) {
+      const d = parseDateKey(dateKey);
+      document.getElementById('trophyDateText').textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日的所有習慣都完成囉！`;
+      const pool = state.rewards.length > 0 ? state.rewards : DEFAULT_QUOTES;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('luckySlipText').textContent = state.rewards.length > 0 ? `🎁 專屬獎勵：${pick}` : pick;
+      spawnConfetti();
       document.getElementById('trophyModal').classList.add('open');
     }
 
     function renderRewardsList() {
-      const wrap = document.getElementById('rewardsList');
-      wrap.innerHTML = '';
+      const list = document.getElementById('rewardsList');
+      list.innerHTML = '';
       if (state.rewards.length === 0) {
-        wrap.innerHTML = '<p style="font-size:12px; color:var(--text-muted); text-align:center; margin:12px 0;">目前尚未自訂獎勵，幸運籤會隨機抽出溫暖鼓勵語錄 ✨</p>';
+        list.innerHTML = `<p style="text-align:center; font-size:12px; color:var(--text-muted); margin:12px 0;">尚未新增自訂獎勵，目前將隨機抽出溫暖語錄 ✨</p>`;
         return;
       }
-      state.rewards.forEach((txt, idx) => {
+      state.rewards.forEach((r, idx) => {
         const row = document.createElement('div');
         row.className = 'reward-row';
-        row.innerHTML = `<span>🎁 ${txt}</span>`;
-        const del = document.createElement('button');
-        del.type = 'button'; del.className = 'btn btn-subtle btn-sm'; del.textContent = '移除';
-        del.onclick = () => { state.rewards.splice(idx, 1); saveData(); renderRewardsList(); };
-        row.appendChild(del);
-        wrap.appendChild(row);
+        row.innerHTML = `<span>🎁 ${r}</span><button type="button" class="icon-action-btn del" title="移除">✕</button>`;
+        row.querySelector('button').onclick = () => {
+          state.rewards.splice(idx, 1);
+          saveData();
+          renderRewardsList();
+        };
+        list.appendChild(row);
       });
-    }
-
-    function openShowcase(tab = 'trophies') {
-      renderShowcaseContent();
-      switchShowcaseTab(tab);
-      document.getElementById('showcaseModal').classList.add('open');
     }
 
     function switchShowcaseTab(tab) {
-      ['trophies', 'badges', 'pixels'].forEach(t => {
-        const cap = t.charAt(0).toUpperCase() + t.slice(1);
-        document.getElementById('panel' + cap).classList.toggle('hidden', t !== tab);
-        document.getElementById('tab' + cap + 'Btn').className = t === tab ? 'btn btn-primary btn-sm' : 'btn btn-subtle btn-sm';
+      const tabs = {
+        trophies: [document.getElementById('tabTrophiesBtn'), document.getElementById('panelTrophies')],
+        badges:   [document.getElementById('tabBadgesBtn'),   document.getElementById('panelBadges')],
+        pixels:   [document.getElementById('tabPixelsBtn'),   document.getElementById('panelPixels')],
+      };
+      Object.keys(tabs).forEach(k => {
+        const [btn, panel] = tabs[k];
+        if (k === tab) {
+          btn.className = 'btn btn-primary btn-sm';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'btn btn-subtle btn-sm';
+          panel.classList.add('hidden');
+        }
       });
     }
 
-    function renderShowcaseContent() {
+    function renderShowcase() {
       // Tab 1: 獎盃
       const tDates = getAllTrophyDates();
       const tGrid = document.getElementById('showcaseTrophiesGrid');
       const tEmpty = document.getElementById('showcaseTrophiesEmpty');
       tGrid.innerHTML = '';
-      tEmpty.classList.toggle('hidden', tDates.length > 0);
-      tDates.slice().reverse().forEach(key => {
-        const d = parseDateKey(key);
-        const btn = document.createElement('button');
-        btn.type = 'button'; btn.className = 'trophy-tile';
-        btn.innerHTML = `<span style="font-size:26px;">🏆</span><strong style="font-size:12px;">${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}</strong><span style="font-size:10px;color:var(--text-muted);">點擊跳轉</span>`;
-        btn.onclick = () => { state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); state.selectedDate = key; document.getElementById('showcaseModal').classList.remove('open'); renderAll(); };
-        tGrid.appendChild(btn);
-      });
+      if (tDates.length === 0) tEmpty.classList.remove('hidden');
+      else {
+        tEmpty.classList.add('hidden');
+        tDates.slice().reverse().forEach(k => {
+          const d = parseDateKey(k);
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = 'trophy-tile';
+          tile.innerHTML = `<span style="font-size:26px;">🏆</span><strong style="font-size:12px;">${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}</strong><span style="font-size:10px;color:var(--text-muted);">點擊前往</span>`;
+          tile.onclick = () => {
+            state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); state.selectedDate = k;
+            document.getElementById('showcaseModal').classList.remove('open');
+            renderAll();
+          };
+          tGrid.appendChild(tile);
+        });
+      }
 
-      // Tab 2: 12 個月專屬徽章牆
+      // Tab 2: 徽章牆
       const bGrid = document.getElementById('showcaseBadgesGrid');
       bGrid.innerHTML = '';
-      MONTHLY_BADGES.forEach((b, m) => {
-        const st = getMonthBadgeStatus(state.viewYear, m);
+      MONTHLY_BADGES.forEach((b, mIdx) => {
+        const st = getMonthBadgeStatus(state.viewYear, mIdx);
         const tile = document.createElement('div');
         tile.className = `badge-tile ${st.unlocked ? 'unlocked' : ''}`;
         tile.innerHTML = `
-          <div class="badge-icon-box ${st.unlocked ? 'unlocked' : ''}" style="width:48px;height:48px;font-size:26px;">${b.icon}</div>
-          <span style="font-size:10px;color:var(--text-light);">${m + 1} 月</span>
+          <div class="badge-icon-box ${st.unlocked ? 'unlocked' : ''}" style="width:48px;height:48px;font-size:24px;">${b.icon}</div>
+          <span style="font-size:11px;color:var(--text-light);">${mIdx + 1} 月</span>
           <strong style="font-size:12px;">${b.name}</strong>
-          <span class="pill ${st.unlocked ? 'primary' : ''}">${st.unlocked ? '✨ 已解鎖' : `${st.met}/${st.total}`}</span>
+          <span class="pill ${st.unlocked ? 'primary' : ''}">${st.unlocked ? '✨ 已解鎖' : `${st.metCount}/${st.totalHabits}`}</span>
         `;
         bGrid.appendChild(tile);
       });
 
       // Tab 3: 年度像素畫 (Year in Pixels)
       document.getElementById('pixelsYearLabel').textContent = state.viewYear;
-      const tbl = document.getElementById('pixelsTable');
-      tbl.innerHTML = '';
+      const table = document.getElementById('pixelsTable');
+      table.innerHTML = '';
       const thead = document.createElement('tr');
-      thead.appendChild(document.createElement('th'));
-      for (let m = 0; m < 12; m++) {
-        const th = document.createElement('th'); th.textContent = `${m + 1}`; thead.appendChild(th);
-      }
-      tbl.appendChild(thead);
+      thead.innerHTML = `<th></th>` + Array.from({ length: 12 }, (_, i) => `<th>${i+1}月</th>`).join('');
+      table.appendChild(thead);
 
-      for (let d = 1; d <= 31; d++) {
+      for (let day = 1; day <= 31; day++) {
         const tr = document.createElement('tr');
-        const rowH = document.createElement('th'); rowH.textContent = d; tr.appendChild(rowH);
+        tr.innerHTML = `<th>${day}</th>`;
         for (let m = 0; m < 12; m++) {
           const td = document.createElement('td');
-          const daysInM = getDaysInMonth(state.viewYear, m);
-          if (d > daysInM) { td.className = 'pixel-cell invalid'; }
-          else {
-            const key = formatDateKey(state.viewYear, m, d);
+          const box = document.createElement('div');
+          if (day > getDaysInMonth(state.viewYear, m)) {
+            box.className = 'pixel-cell invalid';
+          } else {
+            const key = formatDateKey(state.viewYear, m, day);
             const moodId = state.notes[key]?.mood;
             const moodObj = MOOD_OPTIONS.find(x => x.id === moodId);
             const doneCount = (state.records[key] || []).filter(id => state.habits.some(h => h.id === id)).length;
-            td.className = 'pixel-cell';
-            if (moodObj) td.style.background = moodObj.color;
-            else if (doneCount > 0) td.style.background = doneCount >= state.habits.length ? 'var(--heat-3)' : 'var(--heat-1)';
-            td.title = `${key}｜完成 ${doneCount} 項${moodObj ? '｜心情：' + moodObj.emoji + moodObj.label : ''}`;
-            td.onclick = () => { state.viewMonth = m; state.selectedDate = key; document.getElementById('showcaseModal').classList.remove('open'); renderAll(); };
+            box.className = 'pixel-cell';
+            if (moodObj) {
+              box.style.backgroundColor = moodObj.color;
+            } else if (doneCount > 0) {
+              box.style.backgroundColor = state.habits.length > 0 && doneCount >= state.habits.length ? 'var(--heat-3)' : 'var(--heat-2)';
+            }
+            box.title = `${key}${moodObj ? `・心情：${moodObj.label}` : ''}・完成 ${doneCount} 項`;
+            box.onclick = () => {
+              state.viewMonth = m; state.selectedDate = key;
+              document.getElementById('showcaseModal').classList.remove('open');
+              renderAll();
+            };
           }
+          td.appendChild(box);
           tr.appendChild(td);
         }
-        tbl.appendChild(tr);
+        table.appendChild(tr);
       }
     }
 
@@ -2568,78 +2655,82 @@
       document.getElementById('soundToggleIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
       saveData();
       if (state.soundEnabled) playStampSound();
-      showToast(state.soundEnabled ? '已開啟音效 🔊' : '已靜音 🔇');
+      showToast(state.soundEnabled ? '已開啟微音效回饋 🔊' : '已切換為靜音模式 🔇');
     };
 
+    document.getElementById('useFreezeCardBtn').onclick = () => {
+      const f = calculateFreezeCards();
+      if (f.available <= 0 || state.frozenDates.includes(state.selectedDate)) return;
+      state.frozenDates.push(state.selectedDate);
+      playFreezeSound();
+      saveData();
+      renderAll();
+      showToast('已使用 1 張補簽卡，連續紀錄已救回 🎟️✨');
+    };
+
+    // 時間膠囊
     document.getElementById('sealCapsuleBtn').onclick = () => {
-      const txt = document.getElementById('capsuleInput').value.trim();
-      if (!txt) { showToast('請先寫下一句給未來自己的話喔！'); return; }
+      const text = document.getElementById('capsuleInput').value.trim();
+      if (!text) { showToast('請先寫下一句對未來自己的期許喔！'); return; }
       const mKey = formatMonthKey(state.viewYear, state.viewMonth);
-      state.capsules[mKey] = { text: txt, sealed: true, opened: false };
-      playPaperSound();
+      state.capsules[mKey] = { text, sealed: true, opened: false };
+      playEnvelopeSound();
       saveData();
       renderTimeCapsule();
-      showToast('信件已火漆封存 💌');
+      showToast('已火漆封存！期待拆開的那一天 💌');
     };
 
     document.getElementById('openCapsuleBtn').onclick = () => {
       const mKey = formatMonthKey(state.viewYear, state.viewMonth);
       if (state.capsules[mKey]) {
         state.capsules[mKey].opened = true;
-        playPaperSound();
+        playEnvelopeSound();
         saveData();
         renderTimeCapsule();
-        showToast('已拆開來自過去自己的信 📬');
+        showToast('信件已拆開 📬');
       }
     };
 
-    document.getElementById('useFreezeCardBtn').onclick = () => {
-      if (calculateFreezeCards().available <= 0 || state.frozenDates.includes(state.selectedDate)) return;
-      state.frozenDates.push(state.selectedDate);
-      playSparkleSound();
-      saveData();
-      renderAll();
-      showToast('已使用 1 張補簽卡 🎟️');
-    };
-
+    // 習慣新增 / 編輯 / 刪除
     document.getElementById('openAddModalBtn').onclick = openAddHabitModal;
     document.getElementById('emptyAddBtn').onclick = openAddHabitModal;
-    document.getElementById('closeHabitModalBtn').onclick = () => document.getElementById('habitModal').classList.remove('open');
-    document.getElementById('cancelHabitModalBtn').onclick = () => document.getElementById('habitModal').classList.remove('open');
-    document.getElementById('habitGoalRange').oninput = e => syncGoal(e.target.value);
-    document.getElementById('habitGoalInput').oninput = e => syncGoal(e.target.value);
+    document.getElementById('closeHabitModalBtn').onclick = () => habitModal.classList.remove('open');
+    document.getElementById('cancelHabitModalBtn').onclick = () => habitModal.classList.remove('open');
+    habitModal.onclick = e => { if (e.target === habitModal) habitModal.classList.remove('open'); };
 
     document.getElementById('habitForm').onsubmit = e => {
       e.preventDefault();
-      const name = document.getElementById('habitNameInput').value.trim();
+      const name = habitNameInput.value.trim();
       if (!name) return;
-      const goal = Math.max(1, Math.min(31, Number(document.getElementById('habitGoalInput').value) || 20));
+      const goal = Math.max(1, Math.min(31, Number(habitGoalInput.value) || 20));
       if (editingHabitId) {
-        const h = state.habits.find(x => x.id === editingHabitId);
-        if (h) { h.name = name; h.color = selectedColorHex; h.goal = goal; h.stamp = selectedStampText; }
-        showToast('已更新習慣 ✨');
+        const t = state.habits.find(h => h.id === editingHabitId);
+        if (t) { t.name = name; t.color = selectedColorHex; t.goal = goal; t.stamp = selectedStampChar; }
+        showToast('已更新習慣設定 ✨');
       } else {
-        state.habits.push({ id: 'h_' + Date.now(), name, color: selectedColorHex, goal, stamp: selectedStampText });
-        showToast('已新增習慣 🌱');
+        state.habits.push({ id: 'h_' + Date.now(), name, color: selectedColorHex, goal, stamp: selectedStampChar });
+        showToast('已新增好習慣 🌱');
       }
-      saveData();
-      document.getElementById('habitModal').classList.remove('open');
-      renderAll();
+      saveData(); habitModal.classList.remove('open'); renderAll();
     };
 
     document.getElementById('cancelDeleteBtn').onclick = () => document.getElementById('deleteModal').classList.remove('open');
     document.getElementById('confirmDeleteBtn').onclick = () => {
+      if (!habitIdToDelete) return;
       state.habits = state.habits.filter(h => h.id !== habitIdToDelete);
       Object.keys(state.records).forEach(k => { state.records[k] = state.records[k].filter(id => id !== habitIdToDelete); });
       if (state.filterHabitId === habitIdToDelete) state.filterHabitId = 'all';
-      saveData();
-      document.getElementById('deleteModal').classList.remove('open');
-      renderAll();
-      showToast('已刪除習慣');
+      saveData(); document.getElementById('deleteModal').classList.remove('open'); renderAll();
+      showToast('已刪除該習慣');
     };
 
+    // 獎盃 / 獎勵清單 / 榮譽展示櫃
     document.getElementById('closeTrophyBtn').onclick = () => document.getElementById('trophyModal').classList.remove('open');
-    document.getElementById('trophyGoShowcaseBtn').onclick = () => { document.getElementById('trophyModal').classList.remove('open'); openShowcase('trophies'); };
+    document.getElementById('trophyGoShowcaseBtn').onclick = () => {
+      document.getElementById('trophyModal').classList.remove('open');
+      renderShowcase(); switchShowcaseTab('trophies');
+      document.getElementById('showcaseModal').classList.add('open');
+    };
 
     document.getElementById('openRewardsBtn').onclick = () => { renderRewardsList(); document.getElementById('rewardsModal').classList.add('open'); };
     document.getElementById('closeRewardsBtn').onclick = () => document.getElementById('rewardsModal').classList.remove('open');
@@ -2649,43 +2740,44 @@
       if (!v) return;
       state.rewards.push(v);
       document.getElementById('rewardInput').value = '';
-      saveData();
-      renderRewardsList();
-      showToast('已加入獎勵清單 🎁');
+      saveData(); renderRewardsList();
     };
 
-    document.getElementById('openShowcaseBtn').onclick = () => openShowcase('trophies');
-    document.getElementById('monthlyBadgeCard').onclick = () => openShowcase('badges');
+    document.getElementById('openShowcaseBtn').onclick = () => { renderShowcase(); switchShowcaseTab('trophies'); document.getElementById('showcaseModal').classList.add('open'); };
+    document.getElementById('monthlyBadgeCard').onclick = () => { renderShowcase(); switchShowcaseTab('badges'); document.getElementById('showcaseModal').classList.add('open'); };
     document.getElementById('closeShowcaseBtn').onclick = () => document.getElementById('showcaseModal').classList.remove('open');
     document.getElementById('tabTrophiesBtn').onclick = () => switchShowcaseTab('trophies');
     document.getElementById('tabBadgesBtn').onclick = () => switchShowcaseTab('badges');
     document.getElementById('tabPixelsBtn').onclick = () => switchShowcaseTab('pixels');
 
+    // 月份切換
     document.getElementById('prevMonthBtn').onclick = () => {
-      state.viewMonth--; if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
+      state.viewMonth--;
+      if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
       renderStats(); renderCalendar(); renderDailyList();
     };
     document.getElementById('nextMonthBtn').onclick = () => {
-      state.viewMonth++; if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
+      state.viewMonth++;
+      if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
       renderStats(); renderCalendar(); renderDailyList();
     };
     document.getElementById('jumpTodayBtn').onclick = () => {
-      state.viewYear = todayObj.getFullYear(); state.viewMonth = todayObj.getMonth(); state.selectedDate = todayKey;
+      state.viewYear = today.getFullYear(); state.viewMonth = today.getMonth(); state.selectedDate = TODAY_KEY;
       renderAll();
     };
 
+    // 小日記自動存檔
     document.getElementById('dailyNoteInput').oninput = e => {
+      const text = e.target.value;
       clearTimeout(noteSaveTimeout);
       noteSaveTimeout = setTimeout(() => {
         if (!state.notes[state.selectedDate]) state.notes[state.selectedDate] = { mood: '', text: '' };
-        state.notes[state.selectedDate].text = e.target.value;
-        saveData();
-        renderCalendar();
-        flashSaved();
+        state.notes[state.selectedDate].text = text;
+        saveData(); renderCalendar(); flashSaved();
       }, 350);
     };
 
-    // 啟動初始化
+    // 啟動應用程式
     loadData();
     renderAll();
   </script>
