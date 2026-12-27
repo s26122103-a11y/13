@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>習慣打卡養成月曆 Pro — 奇幻花園相機版</title>
+  <title>習慣打卡養成月曆 Pro — 奇幻花園 AI 驗證版</title>
+  <!-- TensorFlow.js 與 MobileNet 瀏覽器端 AI 圖像辨識 -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
   <style>
     /* ==============================
        三款主題 CSS 變數系統
@@ -192,26 +195,30 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.15s ease, background-color 0.2s ease, filter 0.2s ease;
+      transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
     }
-    .btn:active { transform: scale(0.96); }
+    .btn:active:not(:disabled) { transform: scale(0.96); }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     .btn-primary {
       background: var(--primary);
       color: var(--btn-on-primary);
       box-shadow: var(--shadow-sm);
     }
-    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-accent {
       background: var(--accent-soft);
       color: var(--accent-text);
       border: 1px solid var(--accent);
     }
-    .btn-accent:hover { filter: brightness(0.96); }
+    .btn-accent:hover:not(:disabled) { filter: brightness(0.96); }
     .btn-subtle {
       background: var(--bg-subtle);
       color: var(--text-muted);
     }
-    .btn-subtle:hover {
+    .btn-subtle:hover:not(:disabled) {
       background: var(--bg-hover);
       color: var(--text-main);
     }
@@ -271,7 +278,7 @@
     }
 
     /* ==============================
-       1. 養成系「小花園 / 微型生態系」
+       1. 養成系「奇幻小花園」
        ============================== */
     .garden-card {
       padding: 18px 20px;
@@ -299,11 +306,7 @@
       align-items: center;
       gap: 8px;
     }
-    .garden-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-    }
+    .garden-title { margin: 0; font-size: 16px; font-weight: 700; }
     .garden-status-pill {
       font-size: 11px;
       font-weight: 600;
@@ -330,23 +333,16 @@
       position: relative;
       z-index: 2;
     }
-    [data-theme="dark"] .garden-stage {
-      background: rgba(0, 0, 0, 0.2);
-    }
+    [data-theme="dark"] .garden-stage { background: rgba(0, 0, 0, 0.2); }
     .garden-item {
       font-size: 26px;
       line-height: 1;
       display: inline-block;
       animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
       transition: transform 0.2s ease;
-      cursor: default;
     }
     .garden-item:hover { transform: scale(1.25) translateY(-3px); }
-    .garden-empty-text {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin: auto 0;
-    }
+    .garden-empty-text { font-size: 12px; color: var(--text-muted); margin: auto 0; }
     .rain-overlay {
       position: absolute;
       inset: 0;
@@ -354,11 +350,7 @@
       opacity: 0;
       transition: opacity 0.4s ease;
       background-image: repeating-linear-gradient(
-        105deg,
-        transparent,
-        transparent 18px,
-        rgba(120, 140, 165, 0.14) 18px,
-        rgba(120, 140, 165, 0.14) 20px
+        105deg, transparent, transparent 18px, rgba(120, 140, 165, 0.14) 18px, rgba(120, 140, 165, 0.14) 20px
       );
       z-index: 1;
     }
@@ -373,398 +365,127 @@
       gap: 14px;
       margin-bottom: 18px;
     }
-    @media (min-width: 640px) {
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (min-width: 1080px) {
-      .stats-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-    .stat-card {
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .stat-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    @media (min-width: 640px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1080px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-card { padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; }
+    .stat-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 500; margin: 0 0 4px; }
     .stat-value { font-size: 28px; font-weight: 700; line-height: 1.1; }
     .stat-unit { font-size: 13px; color: var(--text-muted); font-weight: 500; margin-left: 4px; }
     .stat-sub { font-size: 11px; color: var(--text-light); margin: 6px 0 0; }
     .stat-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      flex-shrink: 0;
+      width: 46px; height: 46px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
     }
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--bg-subtle);
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.45s ease;
-    }
+    .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.45s ease; }
 
-    /* 星期幾長條圖 */
-    .weekday-chart {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 6px;
-      height: 58px;
-      padding-top: 8px;
-    }
-    .weekday-col {
-      flex: 1;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 4px;
-    }
-    .weekday-bar {
-      width: 100%;
-      max-width: 14px;
-      border-radius: 999px;
-      transition: height 0.35s ease;
-    }
-    .weekday-lbl {
-      font-size: 10px;
-      color: var(--text-light);
-      line-height: 1;
-    }
+    .weekday-chart { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; height: 58px; padding-top: 8px; }
+    .weekday-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
+    .weekday-bar { width: 100%; max-width: 14px; border-radius: 999px; transition: height 0.35s ease; }
+    .weekday-lbl { font-size: 10px; color: var(--text-light); line-height: 1; }
 
     /* ==============================
-       2. 情緒關聯 + 時間膠囊 + 當月徽章
+       三大特色亮點卡
        ============================== */
-    .highlights-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-    @media (min-width: 960px) {
-      .highlights-grid { grid-template-columns: 1fr 1fr 1fr; }
-    }
-    .highlight-card {
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
+    .highlights-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 22px; }
+    @media (min-width: 960px) { .highlights-grid { grid-template-columns: 1fr 1fr 1fr; } }
+    .highlight-card { padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
     .badge-card { cursor: pointer; }
-    .badge-card.unlocked {
-      border-color: var(--accent);
-      animation: badgeGlow 2.8s ease-in-out infinite;
-    }
+    .badge-card.unlocked { border-color: var(--accent); animation: badgeGlow 2.8s ease-in-out infinite; }
     .badge-icon-box {
-      width: 56px;
-      height: 56px;
-      border-radius: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      background: var(--bg-subtle);
-      filter: grayscale(1);
-      opacity: 0.6;
-      transition: all 0.4s ease;
-      flex-shrink: 0;
+      width: 56px; height: 56px; border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px; background: var(--bg-subtle);
+      filter: grayscale(1); opacity: 0.6; transition: all 0.4s ease; flex-shrink: 0;
     }
-    .badge-icon-box.unlocked {
-      background: var(--accent-soft);
-      border: 2px solid var(--accent);
-      filter: none;
-      opacity: 1;
-    }
-    .pill {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--bg-subtle);
-      color: var(--text-muted);
-    }
-    .pill.accent {
-      background: var(--accent);
-      color: #FFFFFF;
-    }
-    .pill.primary {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
+    .badge-icon-box.unlocked { background: var(--accent-soft); border: 2px solid var(--accent); filter: none; opacity: 1; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--bg-subtle); color: var(--text-muted); }
+    .pill.accent { background: var(--accent); color: #FFFFFF; }
+    .pill.primary { background: var(--primary-soft); color: var(--primary); }
 
-    /* 時間膠囊密封信封樣式 */
     .capsule-envelope {
-      border-radius: 16px;
-      padding: 14px;
-      background: var(--accent-soft);
-      border: 1px dashed var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      border-radius: 16px; padding: 14px; background: var(--accent-soft);
+      border: 1px dashed var(--accent); display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
     .wax-seal {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: var(--danger);
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
-      flex-shrink: 0;
+      width: 40px; height: 40px; border-radius: 50%; background: var(--danger); color: #FFFFFF;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.16); flex-shrink: 0;
     }
     .capsule-textarea {
-      width: 100%;
-      border-radius: 14px;
-      padding: 10px 12px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-page);
-      font-size: 12px;
-      resize: none;
-      outline: none;
+      width: 100%; border-radius: 14px; padding: 10px 12px;
+      border: 1px solid var(--border-strong); background: var(--bg-page);
+      font-size: 12px; resize: none; outline: none;
     }
     .capsule-textarea:focus { border-color: var(--primary); }
 
     /* ==============================
        主內容兩欄：月曆 + 今日清單
        ============================== */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (min-width: 980px) {
-      .main-grid { grid-template-columns: 7fr 5fr; }
-    }
+    .main-grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+    @media (min-width: 980px) { .main-grid { grid-template-columns: 7fr 5fr; } }
 
-    /* 月曆 */
     .calendar-card { padding: 22px; }
-    .cal-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
+    .cal-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
     .cal-title { margin: 0; font-size: 20px; font-weight: 700; }
-    .filter-pills {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 14px;
-      scrollbar-width: none;
-    }
+    .filter-pills { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
     .filter-pills::-webkit-scrollbar { display: none; }
     .filter-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: none;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      background: var(--bg-page);
-      color: var(--text-muted);
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+      border-radius: 999px; border: none; font-size: 12px; font-weight: 600;
+      white-space: nowrap; cursor: pointer; background: var(--bg-page); color: var(--text-muted);
       transition: all 0.2s ease;
     }
-    .filter-pill.active {
-      background: var(--primary);
-      color: var(--btn-on-primary);
-    }
-    .cal-weekdays, .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-    }
-    .cal-weekday {
-      text-align: center;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      padding: 6px 0;
-    }
+    .filter-pill.active { background: var(--primary); color: var(--btn-on-primary); }
+    .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-weekday { text-align: center; font-size: 12px; font-weight: 600; color: var(--text-muted); padding: 6px 0; }
     .cal-cell {
-      aspect-ratio: 1;
-      border-radius: 14px;
-      border: none;
-      background: var(--bg-page);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 4px;
-      cursor: pointer;
-      position: relative;
+      aspect-ratio: 1; border-radius: 14px; border: none; background: var(--bg-page);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 6px 4px; cursor: pointer; position: relative;
       transition: transform 0.15s ease, background-color 0.2s ease;
     }
     .cal-cell:active { transform: scale(0.94); }
-    .cal-cell.selected {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-    .cal-num {
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1;
-    }
-    .cal-dots {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 2px;
-      min-height: 10px;
-    }
-    .cal-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-    }
-    .cal-note-dot {
-      position: absolute;
-      top: 5px;
-      right: 5px;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
+    .cal-cell.selected { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .cal-num { font-size: 12px; font-weight: 600; line-height: 1; }
+    .cal-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 10px; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; }
+    .cal-note-dot { position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
     .cal-legend {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 11px;
-      color: var(--text-muted);
+      margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; font-size: 11px; color: var(--text-muted);
     }
-    .legend-box {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border-radius: 4px;
-      vertical-align: middle;
-    }
+    .legend-box { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: middle; }
 
-    /* ==============================
-       右側：打卡清單 + 實體印章 + 認證照片縮圖
-       ============================== */
-    .side-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .checklist-card, .note-card {
-      padding: 22px;
-    }
+    /* 右側清單 */
+    .side-stack { display: flex; flex-direction: column; gap: 18px; }
+    .checklist-card, .note-card { padding: 22px; }
     .habit-item {
-      padding: 14px;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      background: var(--bg-page);
-      cursor: pointer;
-      user-select: none;
+      padding: 14px; border-radius: 18px; border: 1px solid var(--border);
+      background: var(--bg-page); cursor: pointer; user-select: none;
       transition: all 0.2s ease;
     }
     .habit-item:hover { border-color: var(--border-strong); }
-    .habit-item-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .habit-item-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex: 1;
-      min-width: 0;
-    }
-    .habit-name {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .habit-name.done {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-    .habit-cam-hint {
-      font-size: 11px;
-      color: var(--text-light);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      margin-top: 2px;
-    }
+    .habit-item-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .habit-item-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+    .habit-name { margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .habit-name.done { text-decoration: line-through; color: var(--text-muted); }
+    .habit-cam-hint { font-size: 11px; color: var(--text-light); display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; }
 
-    /* 日系圓形手帳印章 */
     .stamp-slot {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 2px dashed var(--border-strong);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      background: var(--bg-card);
-      font-size: 15px;
-      color: var(--text-light);
-      transition: all 0.2s ease;
+      width: 40px; height: 40px; border-radius: 50%; border: 2px dashed var(--border-strong);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      background: var(--bg-card); font-size: 15px; color: var(--text-light);
     }
     .stamp-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: 2.5px solid currentColor;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      transform: rotate(-11deg);
-      box-shadow: inset 0 0 0 1px currentColor;
-      opacity: 0.92;
-      flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 50%; border: 2.5px solid currentColor;
+      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800;
+      transform: rotate(-11deg); box-shadow: inset 0 0 0 1px currentColor; opacity: 0.92; flex-shrink: 0;
     }
-    .stamp-mark.animate-stamp {
-      animation: stampPress 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
+    .stamp-mark.animate-stamp { animation: stampPress 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     @keyframes stampPress {
       0% { transform: scale(2.1) rotate(-25deg); opacity: 0; }
       55% { transform: scale(0.88) rotate(-8deg); opacity: 1; }
@@ -772,96 +493,38 @@
       100% { transform: scale(1) rotate(-11deg); opacity: 0.92; }
     }
 
-    /* 認證照片縮圖 */
     .proof-thumb {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 2px solid var(--bg-card);
-      box-shadow: var(--shadow-sm);
-      flex-shrink: 0;
+      width: 42px; height: 42px; border-radius: 10px; object-fit: cover;
+      border: 2px solid var(--bg-card); box-shadow: var(--shadow-sm); flex-shrink: 0;
       transition: transform 0.15s ease;
     }
     .proof-thumb:hover { transform: scale(1.12); }
 
-    .habit-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-    .icon-action-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-light);
-      padding: 6px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .icon-action-btn:hover {
-      background: var(--bg-card);
-      color: var(--text-main);
-    }
+    .habit-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .icon-action-btn { border: none; background: transparent; color: var(--text-light); padding: 6px; border-radius: 10px; cursor: pointer; }
+    .icon-action-btn:hover { background: var(--bg-card); color: var(--text-main); }
     .icon-action-btn.del:hover { color: var(--danger); }
 
     .banner {
-      padding: 12px 14px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      font-size: 12px;
-      animation: fadeUp 0.3s ease-out forwards;
+      padding: 12px 14px; border-radius: 16px; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px; font-size: 12px; animation: fadeUp 0.3s ease-out forwards;
     }
-    .banner-accent {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-    }
-    .banner-primary {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-    }
+    .banner-accent { background: var(--accent-soft); border-color: var(--accent); }
+    .banner-primary { background: var(--primary-soft); border-color: var(--primary); }
 
-    /* 心情選擇列 */
-    .mood-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
+    .mood-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
     .mood-btn {
-      border: 1px solid var(--border);
-      background: var(--bg-page);
-      border-radius: 14px;
-      padding: 8px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      border: 1px solid var(--border); background: var(--bg-page); border-radius: 14px;
+      padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
     }
-    .mood-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-    }
+    .mood-btn.active { background: var(--accent-soft); border-color: var(--accent); }
     .mood-emoji { font-size: 20px; line-height: 1.1; }
     .mood-label { font-size: 10px; font-weight: 600; color: var(--text-muted); }
-
     .note-textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 16px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-page);
-      font-size: 13px;
-      resize: none;
-      outline: none;
+      width: 100%; padding: 12px 14px; border-radius: 16px;
+      border: 1px solid var(--border-strong); background: var(--bg-page);
+      font-size: 13px; resize: none; outline: none;
     }
     .note-textarea:focus { border-color: var(--primary); }
 
@@ -869,418 +532,170 @@
        Modal 彈窗系統
        ============================== */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: var(--modal-bg);
-      backdrop-filter: blur(5px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      position: fixed; inset: 0; z-index: 60; background: var(--modal-bg);
+      backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-panel {
-      width: 100%;
-      max-width: 440px;
-      max-height: 92vh;
-      overflow-y: auto;
-      padding: 24px;
-      animation: fadeUp 0.28s ease-out forwards;
-      position: relative;
+      width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto;
+      padding: 24px; animation: fadeUp 0.28s ease-out forwards; position: relative;
     }
-    .modal-panel.wide {
-      max-width: 820px;
-      display: flex;
-      flex-direction: column;
-      padding: 0;
-      overflow: hidden;
-    }
-    .modal-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
+    .modal-panel.wide { max-width: 820px; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
     .modal-title { margin: 0; font-size: 19px; font-weight: 700; }
-    .form-group { margin-bottom: 16px; }
-    .form-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
     .form-input {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-page);
-      font-size: 14px;
-      outline: none;
+      width: 100%; padding: 10px 14px; border-radius: 14px;
+      border: 1px solid var(--border-strong); background: var(--bg-page); font-size: 13px; outline: none;
     }
     .form-input:focus { border-color: var(--primary); }
-    .color-palette {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 10px;
-    }
+    .color-palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
     .color-swatch {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      border: none;
-      margin: 0 auto;
-      cursor: pointer;
-      color: #FFFFFF;
-      font-weight: 700;
-      transition: transform 0.15s ease;
+      width: 38px; height: 38px; border-radius: 12px; border: none; margin: 0 auto;
+      cursor: pointer; color: #FFFFFF; font-weight: 700;
     }
-    .color-swatch.active {
-      transform: scale(1.12);
-      outline: 2px solid var(--text-main);
-      outline-offset: 2px;
-    }
-    .stamp-choices {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .color-swatch.active { transform: scale(1.12); outline: 2px solid var(--text-main); outline-offset: 2px; }
+    .stamp-choices { display: flex; flex-wrap: wrap; gap: 8px; }
     .stamp-choice-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: 2px solid var(--border-strong);
-      background: var(--bg-page);
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
+      width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--border-strong);
+      background: var(--bg-page); font-size: 14px; font-weight: 800; cursor: pointer;
     }
-    .stamp-choice-btn.active {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
+    .stamp-choice-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
 
     /* ==============================
-       📷 相機認證彈窗樣式
+       📷 AI 拍照認證彈窗樣式
        ============================== */
     .cam-stage {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      border-radius: 20px;
-      background: #1C1B1A;
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 14px;
-      border: 2px solid var(--border-strong);
+      width: 100%; aspect-ratio: 4 / 3; border-radius: 20px; background: #1C1B1A;
+      position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      margin-bottom: 12px; border: 2px solid var(--border-strong);
     }
-    .cam-video, .cam-preview-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    /* 取景框四角線 */
+    .cam-video, .cam-preview-img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .viewfinder {
-      position: absolute;
-      inset: 16px;
-      pointer-events: none;
-      border-radius: 12px;
+      position: absolute; inset: 16px; pointer-events: none; border-radius: 12px;
       box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
     }
-    .viewfinder-corner {
-      position: absolute;
-      width: 22px;
-      height: 22px;
-      border-color: #FFFFFF;
-      border-style: solid;
-      border-width: 0;
-    }
+    .viewfinder-corner { position: absolute; width: 22px; height: 22px; border-color: #FFFFFF; border-style: solid; border-width: 0; }
     .vf-tl { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 10px; }
     .vf-tr { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 10px; }
     .vf-bl { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 10px; }
     .vf-br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 10px; }
+    .cam-fallback-box { padding: 20px; text-align: center; color: #E2DFDB; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
-    .cam-fallback-box {
-      padding: 20px;
-      text-align: center;
-      color: #E2DFDB;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-    .cam-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .cam-btn-row {
-      display: flex;
-      gap: 10px;
-    }
-    .shutter-btn {
-      flex: 1;
-      padding: 12px 16px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    /* 榮譽展示櫃 Tabs */
-    .showcase-head {
-      padding: 20px 24px 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .showcase-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-    .showcase-body {
-      padding: 20px 24px;
-      overflow-y: auto;
-      flex: 1;
+    /* AI 辨識結果狀態卡 */
+    .ai-result-box {
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-strong);
       background: var(--bg-page);
+      margin-bottom: 12px;
+      font-size: 12px;
     }
-    .trophy-grid, .badges-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+    .ai-result-box.loading { border-color: var(--accent); background: var(--accent-soft); }
+    .ai-result-box.pass { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .ai-result-box.fail { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-text); }
+    .ai-spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid currentColor; border-top-color: transparent;
+      border-radius: 50%; animation: spin 0.75s linear infinite; vertical-align: middle; margin-right: 6px;
     }
-    @media (min-width: 640px) {
-      .trophy-grid, .badges-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-    .trophy-tile, .badge-tile {
-      padding: 16px 12px;
-      border-radius: 18px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-    .trophy-tile {
-      cursor: pointer;
-      border-color: var(--accent);
-    }
-    .badge-tile.unlocked {
-      border-color: var(--accent);
-      animation: badgeGlow 2.8s ease-in-out infinite;
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* 📸 拍立得風格打卡相簿 */
-    .album-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
+    .cam-controls { display: flex; flex-direction: column; gap: 8px; }
+    .cam-btn-row { display: flex; gap: 10px; }
+    .shutter-btn { flex: 1; padding: 12px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+
+    /* 榮譽展示櫃 */
+    .showcase-head { padding: 20px 24px 16px; border-bottom: 1px solid var(--border); }
+    .showcase-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .showcase-body { padding: 20px 24px; overflow-y: auto; flex: 1; background: var(--bg-page); }
+    .trophy-grid, .badges-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 640px) { .trophy-grid, .badges-grid { grid-template-columns: repeat(4, 1fr); } }
+    .trophy-tile, .badge-tile {
+      padding: 16px 12px; border-radius: 18px; background: var(--bg-card);
+      border: 1px solid var(--border); text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
     }
-    @media (min-width: 640px) {
-      .album-grid { grid-template-columns: repeat(3, 1fr); }
-    }
+    .trophy-tile { cursor: pointer; border-color: var(--accent); }
+    .badge-tile.unlocked { border-color: var(--accent); animation: badgeGlow 2.8s ease-in-out infinite; }
+
+    .album-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (min-width: 640px) { .album-grid { grid-template-columns: repeat(3, 1fr); } }
     .polaroid {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 8px 8px 12px;
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 8px 8px 12px; box-shadow: var(--shadow-sm); cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .polaroid:hover {
-      transform: translateY(-3px) rotate(-0.8deg);
-      box-shadow: var(--shadow);
-    }
-    .polaroid img {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-      border-radius: 8px;
-      display: block;
-      margin-bottom: 8px;
-      background: var(--bg-subtle);
-    }
-    .polaroid-caption {
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .polaroid-date {
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    .polaroid:hover { transform: translateY(-3px) rotate(-0.8deg); box-shadow: var(--shadow); }
+    .polaroid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 8px; background: var(--bg-subtle); }
+    .polaroid-caption { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .polaroid-date { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
 
-    /* 4. 年度像素畫 (Year in Pixels) */
+    /* 年度像素畫 */
     .pixels-wrap { overflow-x: auto; padding-bottom: 8px; }
-    .pixels-table {
-      border-collapse: separate;
-      border-spacing: 3px;
-      margin: 0 auto;
-    }
-    .pixels-table th {
-      font-size: 10px;
-      color: var(--text-light);
-      font-weight: 500;
-      padding: 0 2px;
-    }
-    .pixel-cell {
-      width: 16px;
-      height: 16px;
-      border-radius: 4px;
-      background: var(--bg-subtle);
-      cursor: pointer;
-      transition: transform 0.12s ease;
-    }
-    .pixel-cell:hover {
-      transform: scale(1.3);
-      outline: 1.5px solid var(--text-main);
-    }
-    .pixel-cell.invalid {
-      background: transparent;
-      pointer-events: none;
-    }
+    .pixels-table { border-collapse: separate; border-spacing: 3px; margin: 0 auto; }
+    .pixels-table th { font-size: 10px; color: var(--text-light); font-weight: 500; padding: 0 2px; }
+    .pixel-cell { width: 16px; height: 16px; border-radius: 4px; background: var(--bg-subtle); cursor: pointer; transition: transform 0.12s ease; }
+    .pixel-cell:hover { transform: scale(1.3); outline: 1.5px solid var(--text-main); }
+    .pixel-cell.invalid { background: transparent; pointer-events: none; }
 
-    /* 6. 幸運籤與彩帶 */
-    .lucky-slip {
-      margin: 14px 0 18px;
-      padding: 14px 16px;
-      border-radius: 16px;
-      background: var(--accent-soft);
-      border: 1.5px dashed var(--accent);
-      text-align: center;
-    }
-    .confetti-container {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .confetti-piece {
-      position: absolute;
-      top: 0;
-      width: 8px;
-      height: 14px;
-      border-radius: 3px;
-      animation: confettiFall 1.9s ease-out forwards;
-    }
+    /* 幸運籤與彩帶 */
+    .lucky-slip { margin: 14px 0 18px; padding: 14px 16px; border-radius: 16px; background: var(--accent-soft); border: 1.5px dashed var(--accent); text-align: center; }
+    .confetti-container { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .confetti-piece { position: absolute; top: 0; width: 8px; height: 14px; border-radius: 3px; animation: confettiFall 1.9s ease-out forwards; }
 
     /* Toast */
-    .toast-wrap {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      z-index: 90;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
-    }
-    .toast {
-      background: var(--text-main);
-      color: var(--bg-card);
-      font-size: 13px;
-      font-weight: 500;
-      padding: 10px 16px;
-      border-radius: 14px;
-      box-shadow: var(--shadow);
-      animation: fadeUp 0.25s ease-out forwards;
-    }
+    .toast-wrap { position: fixed; top: 20px; right: 20px; z-index: 90; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast { background: var(--text-main); color: var(--bg-card); font-size: 13px; font-weight: 500; padding: 10px 16px; border-radius: 14px; box-shadow: var(--shadow); animation: fadeUp 0.25s ease-out forwards; }
 
-    /* 獎勵清單 */
-    .reward-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--bg-page);
-      border: 1px solid var(--border);
-      font-size: 13px;
-    }
-
+    .reward-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--bg-page); border: 1px solid var(--border); font-size: 13px; }
     .hidden { display: none !important; }
 
-    /* Keyframes */
-    @keyframes popIn {
-      0% { transform: scale(0.4); opacity: 0; }
-      60% { transform: scale(1.2); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    @keyframes fadeUp {
-      0% { opacity: 0; transform: translateY(10px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes trophyBounce {
-      0% { transform: scale(0.3) rotate(-14deg); opacity: 0; }
-      55% { transform: scale(1.16) rotate(6deg); opacity: 1; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
-    @keyframes badgeGlow {
-      0%, 100% { box-shadow: 0 0 14px rgba(229, 169, 124, 0.28); }
-      50% { box-shadow: 0 0 24px rgba(229, 169, 124, 0.55); }
-    }
-    @keyframes confettiFall {
-      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(290px) rotate(420deg); opacity: 0; }
-    }
+    @keyframes popIn { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes fadeUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes trophyBounce { 0% { transform: scale(0.3) rotate(-14deg); opacity: 0; } 55% { transform: scale(1.16) rotate(6deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+    @keyframes badgeGlow { 0%, 100% { box-shadow: 0 0 14px rgba(229, 169, 124, 0.28); } 50% { box-shadow: 0 0 24px rgba(229, 169, 124, 0.55); } }
+    @keyframes confettiFall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(290px) rotate(420deg); opacity: 0; } }
   </style>
 </head>
 <body>
 
-  <!-- Toast 輕提示 -->
   <div id="toastContainer" class="toast-wrap"></div>
-
-  <!-- 隱藏的 Canvas 用來擷取與壓縮照片 -->
   <canvas id="captureCanvas" class="hidden"></canvas>
 
   <div class="container">
-    <!-- 頂部導覽列 -->
+    <!-- 頂部導覽列（僅保留主題切換、音效、榮譽展示櫃、新增習慣） -->
     <header class="header">
       <div>
-        <div class="header-badge">📷 奇幻花園相機版・拍照認證打卡</div>
+        <div class="header-badge">🤖 AI 圖像驗證・不是相關照片不能打卡</div>
         <h1 class="header-title">習慣打卡養成月曆 Pro</h1>
       </div>
 
       <div class="header-actions">
-        <!-- 主題切換 -->
         <div class="theme-group" role="group" aria-label="切換主題配色">
           <button type="button" class="theme-btn" data-theme-btn="cream">☀️ 奶油白</button>
           <button type="button" class="theme-btn" data-theme-btn="dark">🌙 靜謐黑</button>
           <button type="button" class="theme-btn" data-theme-btn="sakura">🌸 櫻花粉</button>
         </div>
 
-        <!-- 音效開關 -->
         <button id="soundToggleBtn" type="button" class="btn btn-subtle btn-icon" title="開啟/關閉微音效回饋">
           <span id="soundToggleIcon">🔊</span>
         </button>
 
-        <!-- 我的獎勵清單 -->
-        <button id="openRewardsBtn" type="button" class="btn btn-subtle" title="編輯幸運籤獎勵清單">
-          <span>🎁</span><span>獎勵清單</span>
-        </button>
-
-        <!-- 榮譽展示櫃 -->
         <button id="openShowcaseBtn" type="button" class="btn btn-accent">
           <span>🏆</span>
           <span>榮譽展示櫃</span>
           <span id="showcaseCounterBadge" class="counter-pill">0</span>
         </button>
 
-        <!-- 新增習慣 -->
         <button id="openAddModalBtn" type="button" class="btn btn-primary">
           <span>＋</span><span>新增習慣</span>
         </button>
       </div>
     </header>
 
-    <!-- 1. 養成系「小花園 / 微型生態系」卡片 -->
+    <!-- 奇幻小花園 -->
     <section id="gardenCard" class="card garden-card">
       <div class="rain-overlay"></div>
       <div class="garden-header">
@@ -1295,11 +710,11 @@
         </div>
       </div>
       <div id="gardenStage" class="garden-stage">
-        <p class="garden-empty-text">每拍照認證完成一次習慣，花園裡就會長出新的植物或小動物喔 🌱</p>
+        <p class="garden-empty-text">每通過一次 AI 拍照認證打卡，花園裡就會長出新的植物或小生物喔 🌱</p>
       </div>
     </section>
 
-    <!-- 統計數據列 (4 欄) -->
+    <!-- 統計數據列 -->
     <section class="stats-grid">
       <div class="card stat-card">
         <div class="stat-row">
@@ -1360,10 +775,9 @@
       </div>
     </section>
 
-    <!-- 三大特色亮點卡 -->
+    <!-- 三大亮點卡 -->
     <section class="highlights-grid">
-      <!-- 當月專屬徽章 -->
-      <div id="monthlyBadgeCard" class="card highlight-card badge-card" role="button" tabindex="0" title="點擊查看年度 12 個月專屬徽章牆">
+      <div id="monthlyBadgeCard" class="card highlight-card badge-card" role="button" tabindex="0">
         <div style="display:flex; align-items:center; gap:14px;">
           <div id="badgeIconBox" class="badge-icon-box">👑</div>
           <div style="min-width:0; flex:1;">
@@ -1386,7 +800,6 @@
         </div>
       </div>
 
-      <!-- 時間膠囊 -->
       <div class="card highlight-card">
         <div style="display:flex; align-items:center; justify-content:space-between;">
           <div>
@@ -1420,7 +833,6 @@
         </div>
       </div>
 
-      <!-- 情緒與習慣隱藏關聯 -->
       <div class="card highlight-card">
         <div style="display:flex; align-items:center; justify-content:space-between;">
           <div>
@@ -1435,7 +847,7 @@
       </div>
     </section>
 
-    <!-- 主內容區：月曆 + 右側打卡清單 -->
+    <!-- 主內容區：月曆 + 今日清單 -->
     <main class="main-grid">
       <section class="card calendar-card">
         <div class="cal-header">
@@ -1444,8 +856,8 @@
             <button id="jumpTodayBtn" type="button" class="btn btn-subtle btn-sm">回到今天</button>
           </div>
           <div style="display:flex; gap:6px;">
-            <button id="prevMonthBtn" type="button" class="btn btn-subtle btn-icon" aria-label="上個月">‹</button>
-            <button id="nextMonthBtn" type="button" class="btn btn-subtle btn-icon" aria-label="下個月">›</button>
+            <button id="prevMonthBtn" type="button" class="btn btn-subtle btn-icon">‹</button>
+            <button id="nextMonthBtn" type="button" class="btn btn-subtle btn-icon">›</button>
           </div>
         </div>
 
@@ -1469,9 +881,9 @@
         <section class="card checklist-card">
           <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:14px;">
             <div>
-              <p style="margin:0 0 2px; font-size:12px; font-weight:600; color:var(--accent-text);">當日拍照認證清單</p>
+              <p style="margin:0 0 2px; font-size:12px; font-weight:600; color:var(--accent-text);">當日 AI 認證打卡清單</p>
               <h3 id="selectedDateTitle" style="margin:0; font-size:20px; font-weight:700;">2026 年 12 月 27 日</h3>
-              <p id="selectedDateSubtitle" style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">點擊習慣即可開啟相機拍照打卡 📷</p>
+              <p id="selectedDateSubtitle" style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">點擊習慣開啟相機，拍相關照片通過 AI 驗證才能打卡 🤖</p>
             </div>
             <span id="dailyBadge" class="pill" style="font-size:12px; padding:4px 10px;">0 / 0</span>
           </div>
@@ -1495,9 +907,9 @@
           <div id="habitListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
 
           <div id="emptyHabitsState" class="hidden" style="text-align:center; padding:28px 16px; border-radius:18px; background:var(--bg-page); border:1px dashed var(--border-strong);">
-            <div style="font-size:36px; margin-bottom:8px;">📷</div>
+            <div style="font-size:36px; margin-bottom:8px;">🤖</div>
             <p style="margin:0; font-size:14px; font-weight:700;">這裡還是乾淨的空白頁</p>
-            <p style="margin:4px 0 14px; font-size:12px; color:var(--text-muted);">建立你的第一個習慣，拍照認證並蓋上專屬印章！</p>
+            <p style="margin:4px 0 14px; font-size:12px; color:var(--text-muted);">建立你的第一個習慣，用 AI 拍照認證打卡吧！</p>
             <button id="emptyAddBtn" type="button" class="btn btn-primary btn-sm">＋ 新增第一個習慣</button>
           </div>
         </section>
@@ -1506,7 +918,7 @@
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
             <div>
               <h3 style="margin:0; font-size:16px; font-weight:700;">今日心情與小日記</h3>
-              <p style="margin:2px 0 0; font-size:11px; color:var(--text-light);">會同步呈現在「年度像素畫」與「情緒關聯分析」</p>
+              <p style="margin:2px 0 0; font-size:11px; color:var(--text-light);">同步呈現於「年度像素畫」與「情緒關聯分析」</p>
             </div>
             <span id="noteSavedIndicator" style="font-size:11px; color:var(--primary); font-weight:600; opacity:0; transition:opacity 0.3s;">✓ 已自動存檔</span>
           </div>
@@ -1519,20 +931,19 @@
   </div>
 
   <!-- ==========================================
-       📷 Modal: 相機拍照認證打卡
+       📷 Modal: AI 拍照認證打卡
        ========================================== -->
   <div id="cameraModal" class="modal-backdrop">
     <div class="card modal-panel" style="max-width:480px;">
       <div class="modal-header">
         <div>
-          <span class="pill primary" style="margin-bottom:4px;">📷 拍照認證打卡</span>
+          <span class="pill primary" style="margin-bottom:4px;">🤖 AI 拍照認證打卡</span>
           <h3 id="cameraHabitTitle" class="modal-title">喝一杯溫水</h3>
-          <p id="cameraPromptText" style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">請拍下與「喝一杯溫水」相關的照片來完成打卡</p>
+          <p id="cameraPromptText" style="margin:4px 0 0; font-size:12px; color:var(--text-muted);"></p>
         </div>
-        <button id="closeCameraBtn" type="button" class="btn btn-subtle btn-sm" aria-label="關閉相機">✕</button>
+        <button id="closeCameraBtn" type="button" class="btn btn-subtle btn-sm">✕</button>
       </div>
 
-      <!-- 相機預覽區 / 已拍攝照片預覽區 -->
       <div class="cam-stage">
         <video id="cameraVideo" class="cam-video hidden" autoplay playsinline muted></video>
         <img id="cameraPreviewImg" class="cam-preview-img hidden" alt="打卡認證照片預覽">
@@ -1545,33 +956,31 @@
         <div id="cameraFallback" class="cam-fallback-box">
           <span style="font-size:36px;">📷</span>
           <p id="cameraStatusMsg" style="margin:0; font-size:13px; font-weight:600;">正在啟動相機...</p>
-          <p style="margin:0; font-size:11px; opacity:0.8;">若裝置沒有攝影機或瀏覽器封鎖權限，可直接從相簿或檔案選擇照片喔！</p>
+          <p style="margin:0; font-size:11px; opacity:0.8;">也可直接點擊下方按鈕從相簿或檔案選擇照片。</p>
         </div>
       </div>
 
-      <!-- 隱藏的檔案選擇器 (備援) -->
+      <!-- AI 辨識結果面板 -->
+      <div id="aiResultBox" class="ai-result-box hidden"></div>
+
       <input id="photoFileInput" type="file" accept="image/*" capture="environment" class="hidden">
 
-      <!-- 操作按鈕 -->
       <div id="camLiveControls" class="cam-controls">
-        <div class="cam-btn-row">
-          <button id="capturePhotoBtn" type="button" class="btn btn-primary shutter-btn">📷 拍照認證</button>
-        </div>
+        <button id="capturePhotoBtn" type="button" class="btn btn-primary shutter-btn">📷 拍照並進行 AI 驗證</button>
         <button id="pickFileBtn" type="button" class="btn btn-subtle" style="width:100%;">📁 從相簿 / 檔案選擇照片</button>
       </div>
 
       <div id="camPreviewControls" class="cam-controls hidden">
         <div class="cam-btn-row">
-          <button id="retakePhotoBtn" type="button" class="btn btn-subtle" style="flex:1;">🔄 重拍</button>
-          <button id="confirmPhotoCheckinBtn" type="button" class="btn btn-primary" style="flex:1.6;">✅ 確認照片並打卡</button>
+          <button id="retakePhotoBtn" type="button" class="btn btn-subtle" style="flex:1;">🔄 重拍 / 換圖</button>
+          <button id="retryAiModelBtn" type="button" class="btn btn-accent hidden" style="flex:1.2;">🔁 重新載入 AI</button>
+          <button id="confirmPhotoCheckinBtn" type="button" class="btn btn-primary" style="flex:1.6;" disabled>🔒 等待 AI 驗證</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==========================================
-       🔍 Modal: 照片放大檢視 (Lightbox)
-       ========================================== -->
+  <!-- 照片放大檢視 Lightbox -->
   <div id="lightboxModal" class="modal-backdrop">
     <div class="card modal-panel" style="max-width:500px; text-align:center;">
       <div class="modal-header" style="text-align:left;">
@@ -1585,13 +994,13 @@
         <img id="lightboxImg" src="" alt="認證照片" style="width:100%; max-height:360px; object-fit:contain; display:block;">
       </div>
       <div style="display:flex; gap:10px;">
-        <button id="lightboxRetakeBtn" type="button" class="btn btn-accent" style="flex:1;">🔄 重新拍照</button>
+        <button id="lightboxRetakeBtn" type="button" class="btn btn-accent" style="flex:1;">🔄 重新拍照驗證</button>
         <button id="lightboxRemoveBtn" type="button" class="btn btn-danger" style="flex:1;">🗑️ 移除打卡</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal: 新增 / 編輯習慣 -->
+  <!-- 新增 / 編輯習慣 Modal -->
   <div id="habitModal" class="modal-backdrop">
     <div class="card modal-panel">
       <div class="modal-header">
@@ -1602,6 +1011,24 @@
         <div class="form-group">
           <label class="form-label" for="habitNameInput">習慣名稱</label>
           <input id="habitNameInput" type="text" maxlength="24" class="form-input" placeholder="例如：晨間伸展、閱讀 20 分鐘" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="habitPresetSelect">AI 驗證標籤預設組</label>
+          <select id="habitPresetSelect" class="form-input">
+            <option value="">-- 選擇快速預設組，或於下方自訂 --</option>
+            <option value="cup, mug, bottle, glass, water, pitcher, teapot, jug, coffee, tumbler">💧 喝水 / 飲料 (cup, bottle, mug...)</option>
+            <option value="mat, gym, exercise, yoga, shirt, sweater, jersey, studio, room, person, chair, floor">🧘 運動 / 伸展 (mat, yoga, person...)</option>
+            <option value="book, comic, notebook, binder, magazine, paper, letter, library, laptop, tablet, screen">📖 閱讀 / 學習 (book, notebook, laptop...)</option>
+            <option value="window, curtain, plant, pot, tree, flower, pillow, bed, sofa, sky, lamp, room">🌬️ 放鬆 / 呼吸 (plant, window, sky...)</option>
+            <option value="bed, pillow, quilt, blanket, lamp, nightstand, clock, candle, book, pajama, room">🌙 睡前 / 臥室 (bed, pillow, lamp...)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="habitKeywordsInput">AI 驗證關鍵字（英文，以逗號分隔）</label>
+          <input id="habitKeywordsInput" type="text" class="form-input" placeholder="例如：cup, mug, bottle, glass" required>
+          <p style="margin:4px 0 0; font-size:11px; color:var(--text-light);">AI 辨識到的物品標籤需包含以上任一關鍵字才允許打卡。</p>
         </div>
 
         <div class="form-group">
@@ -1625,7 +1052,7 @@
           <div id="stampChoices" class="stamp-choices"></div>
         </div>
 
-        <div style="display:flex; gap:10px; margin-top:20px;">
+        <div style="display:flex; gap:10px; margin-top:18px;">
           <button id="cancelHabitModalBtn" type="button" class="btn btn-subtle" style="flex:1;">取消</button>
           <button id="habitModalSubmitBtn" type="submit" class="btn btn-primary" style="flex:1;">建立習慣</button>
         </div>
@@ -1633,7 +1060,7 @@
     </div>
   </div>
 
-  <!-- Modal: 刪除確認 -->
+  <!-- 刪除確認 Modal -->
   <div id="deleteModal" class="modal-backdrop">
     <div class="card modal-panel" style="max-width:360px; text-align:center;">
       <div style="font-size:32px; margin-bottom:8px;">🗑️</div>
@@ -1646,14 +1073,14 @@
     </div>
   </div>
 
-  <!-- Modal: 當日全數完成小獎盃 + 隨機幸運籤 -->
+  <!-- 當日全數完成小獎盃 + 幸運籤 Modal -->
   <div id="trophyModal" class="modal-backdrop">
     <div class="card modal-panel" style="max-width:390px; text-align:center; border-color:var(--accent); overflow:hidden;">
       <div id="confettiContainer" class="confetti-container"></div>
       <div style="position:relative; z-index:2;">
         <div style="width:88px; height:88px; border-radius:50%; background:var(--accent-soft); border:3px solid var(--accent); display:flex; align-items:center; justify-content:center; font-size:44px; margin:0 auto 12px; animation: trophyBounce 0.6s ease forwards;">🏆</div>
         <span class="pill primary" style="margin-bottom:6px;">✨ 今日大滿貫</span>
-        <h3 class="modal-title">太棒了！全數拍照認證完成！</h3>
+        <h3 class="modal-title">太棒了！全數 AI 驗證完成！</h3>
         <p id="trophyDateText" style="margin:6px 0 0; font-size:13px; color:var(--text-muted);"></p>
 
         <div class="lucky-slip">
@@ -1663,13 +1090,13 @@
 
         <div style="display:flex; flex-direction:column; gap:8px;">
           <button id="closeTrophyBtn" type="button" class="btn btn-accent">收下獎盃與幸運籤 🎉</button>
-          <button id="trophyGoShowcaseBtn" type="button" class="btn btn-subtle btn-sm">前往榮譽展示櫃查看收藏</button>
+          <button id="trophyGoRewardsBtn" type="button" class="btn btn-subtle btn-sm">🎁 編輯我的獎勵清單</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal: 編輯「我的獎勵清單」 -->
+  <!-- 我的獎勵清單 Modal -->
   <div id="rewardsModal" class="modal-backdrop">
     <div class="card modal-panel">
       <div class="modal-header">
@@ -1679,17 +1106,15 @@
         </div>
         <button id="closeRewardsBtn" type="button" class="btn btn-subtle btn-sm">✕</button>
       </div>
-
       <form id="rewardForm" style="display:flex; gap:8px; margin-bottom:14px;">
         <input id="rewardInput" type="text" class="form-input" placeholder="例如：喝一杯最愛的手搖飲、追劇一集" maxlength="36" required>
         <button type="submit" class="btn btn-primary" style="white-space:nowrap;">加入</button>
       </form>
-
       <div id="rewardsList" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
     </div>
   </div>
 
-  <!-- Modal: 🏆 榮譽展示櫃 (4 分頁) -->
+  <!-- 榮譽展示櫃 Modal (4 分頁) -->
   <div id="showcaseModal" class="modal-backdrop">
     <div class="card modal-panel wide">
       <div class="showcase-head">
@@ -1698,7 +1123,10 @@
             <span class="pill accent" style="margin-bottom:4px;">🏆 榮譽收藏室</span>
             <h3 class="modal-title" style="font-size:22px;">榮譽展示櫃</h3>
           </div>
-          <button id="closeShowcaseBtn" type="button" class="btn btn-subtle btn-sm">✕</button>
+          <div style="display:flex; gap:8px;">
+            <button id="showcaseRewardsBtn" type="button" class="btn btn-subtle btn-sm">🎁 獎勵清單</button>
+            <button id="closeShowcaseBtn" type="button" class="btn btn-subtle btn-sm">✕</button>
+          </div>
         </div>
 
         <div class="showcase-tabs">
@@ -1710,22 +1138,19 @@
       </div>
 
       <div class="showcase-body">
-        <!-- Tab 1: 每日獎盃 -->
         <div id="panelTrophies">
           <div id="showcaseTrophiesGrid" class="trophy-grid"></div>
           <div id="showcaseTrophiesEmpty" style="text-align:center; padding:36px 16px; color:var(--text-muted);">
             <div style="font-size:38px; opacity:0.6; margin-bottom:8px;">🏆</div>
             <p style="margin:0; font-size:14px; font-weight:700; color:var(--text-main);">尚未獲得每日獎盃</p>
-            <p style="margin:4px 0 0; font-size:12px;">完成當天所有習慣拍照認證，就會獲得你的第一座獎盃！</p>
+            <p style="margin:4px 0 0; font-size:12px;">完成當天所有習慣 AI 驗證打卡，就會獲得你的第一座獎盃！</p>
           </div>
         </div>
 
-        <!-- Tab 2: 12 個月專屬徽章牆 -->
         <div id="panelBadges" class="hidden">
           <div id="showcaseBadgesGrid" class="badges-grid"></div>
         </div>
 
-        <!-- Tab 3: 年度像素畫 -->
         <div id="panelPixels" class="hidden">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
             <p style="margin:0; font-size:13px; font-weight:700;"><span id="pixelsYearLabel">2026</span> 年度像素畫（滑鼠移到格子可查看詳情）</p>
@@ -1742,13 +1167,12 @@
           </div>
         </div>
 
-        <!-- Tab 4: 📸 打卡相簿 (拍立得風格) -->
         <div id="panelAlbum" class="hidden">
           <div id="albumGrid" class="album-grid"></div>
           <div id="albumEmpty" style="text-align:center; padding:36px 16px; color:var(--text-muted);">
             <div style="font-size:38px; opacity:0.6; margin-bottom:8px;">📸</div>
             <p style="margin:0; font-size:14px; font-weight:700; color:var(--text-main);">打卡相簿目前還是空的</p>
-            <p style="margin:4px 0 0; font-size:12px;">每完成一次拍照認證打卡，照片就會以拍立得風格收藏在這裡！</p>
+            <p style="margin:4px 0 0; font-size:12px;">每通過一次 AI 拍照認證打卡，照片就會以拍立得風格收藏在這裡！</p>
           </div>
         </div>
       </div>
@@ -1757,25 +1181,60 @@
 
   <script>
     // ==============================
-    // 常數設定與 localStorage 鍵名
+    // 常數與 localStorage 鍵名
     // ==============================
-    const STORAGE_KEY = 'habit_tracker_garden_cam_v1';
+    const STORAGE_KEY = 'habit_tracker_garden_ai_v1';
 
     const DEFAULT_HABITS = [
-      { id: 'h_default_1', name: '💧 喝一杯溫水',           color: '#84A0B5', goal: 25, stamp: '済' },
-      { id: 'h_default_2', name: '🧘 伸展肩頸 3 分鐘',      color: '#7C9A82', goal: 20, stamp: '讚' },
-      { id: 'h_default_3', name: '📖 閱讀 5 頁書',          color: '#E5A97C', goal: 20, stamp: '完' },
-      { id: 'h_default_4', name: '🌬️ 深呼吸 10 次',        color: '#9E8EB5', goal: 25, stamp: '◎' },
-      { id: 'h_default_5', name: '🌙 睡前放下手機 15 分鐘', color: '#D97A96', goal: 20, stamp: '★' },
+      {
+        id: 'h_default_1',
+        name: '💧 喝一杯溫水',
+        color: '#84A0B5',
+        goal: 25,
+        stamp: '済',
+        keywords: 'cup, mug, bottle, glass, water, pitcher, teapot, jug, coffee, tumbler',
+      },
+      {
+        id: 'h_default_2',
+        name: '🧘 伸展肩頸 3 分鐘',
+        color: '#7C9A82',
+        goal: 20,
+        stamp: '讚',
+        keywords: 'mat, gym, exercise, yoga, shirt, sweater, jersey, studio, room, person, chair, floor',
+      },
+      {
+        id: 'h_default_3',
+        name: '📖 閱讀 5 頁書',
+        color: '#E5A97C',
+        goal: 20,
+        stamp: '完',
+        keywords: 'book, comic, notebook, binder, magazine, paper, letter, library, laptop, tablet, screen',
+      },
+      {
+        id: 'h_default_4',
+        name: '🌬️ 深呼吸 10 次',
+        color: '#9E8EB5',
+        goal: 25,
+        stamp: '◎',
+        keywords: 'window, curtain, plant, pot, tree, flower, pillow, bed, sofa, sky, lamp, room',
+      },
+      {
+        id: 'h_default_5',
+        name: '🌙 睡前放下手機 15 分鐘',
+        color: '#D97A96',
+        goal: 20,
+        stamp: '★',
+        keywords: 'bed, pillow, quilt, blanket, lamp, nightstand, clock, candle, book, pajama, room',
+      },
     ];
 
     const COLOR_PALETTE = [
-      { name: '鼠尾草綠',   hex: '#7C9A82' },
-      { name: '暖橘杏色',   hex: '#E5A97C' },
-      { name: '霧霾藍',     hex: '#84A0B5' },
-      { name: '奶茶棕',     hex: '#C2A385' },
-      { name: '櫻花粉',     hex: '#D97A96' },
-      { name: '薰衣草紫',   hex: '#9E8EB5' },
+      { name: '鼠尾草綠', hex: '#7C9A82' },
+      { name: '暖橘杏色', hex: '#E5A97C' },
+      { name: '霧霾藍',   hex: '#84A0B5' },
+      { name: '奶茶棕',   hex: '#C2A385' },
+      { name: '櫻花粉',   hex: '#D97A96' },
+      { name: '薰衣草紫', hex: '#9E8EB5' },
     ];
 
     const STAMP_STYLES = ['済', '讚', '完', '★', '◎'];
@@ -1795,10 +1254,9 @@
     const DEFAULT_QUOTES = [
       '今天的你已經很棒了，記得給自己一個溫柔的擁抱！',
       '微小的累積，正在悄悄把你帶往更好的地方。',
+      '每一張通過 AI 驗證的照片，都是你認真生活的證明！',
       '好習慣不是壓力，而是每天送給自己的小禮物。',
-      '能堅持拍照完成今天的清單，本身就是非常了不起的事！',
       '允許自己慢慢來，只要還在往前走就很好。',
-      '你今天閃閃發光的樣子，連小花園都感受到了 ✨',
     ];
 
     const WEEKDAY_NAMES = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
@@ -1835,11 +1293,11 @@
 
     let state = {
       habits: [],
-      records: {},      // { 'YYYY-MM-DD': ['habitId'] }
-      photos: {},       // { 'YYYY-MM-DD': { 'habitId': 'data:image/jpeg;base64,...' } }
-      notes: {},        // { 'YYYY-MM-DD': { mood: 'happy', text: '' } }
-      frozenDates: [],  // ['YYYY-MM-DD']
-      capsules: {},     // { 'YYYY-MM': { text: '...', sealed: true, opened: false } }
+      records: {},
+      photos: {},
+      notes: {},
+      frozenDates: [],
+      capsules: {},
       rewards: [],
       theme: 'cream',
       soundEnabled: true,
@@ -1855,15 +1313,17 @@
     let habitIdToDelete = null;
     let noteSaveTimeout = null;
 
-    // 相機與燈箱狀態
+    // 相機與 AI 狀態
+    let mobilenetModel = null;
     let activeCameraStream = null;
-    let cameraTargetHabitId = null;
+    let cameraTargetHabit = null;
     let cameraTargetDateKey = null;
     let capturedPhotoDataUrl = null;
+    let aiVerifiedPassed = false;
     let lightboxTarget = { dateKey: null, habitId: null };
 
     // ==============================
-    // Web Audio API 微音效合成
+    // Web Audio API 微音效
     // ==============================
     let audioCtx = null;
     function getAudioCtx() {
@@ -1877,95 +1337,74 @@
 
     function playShutterSound() {
       if (!state.soundEnabled) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
+      const ctx = getAudioCtx(); if (!ctx) return;
       const now = ctx.currentTime;
-      const bufferSize = ctx.sampleRate * 0.06;
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.015));
-      }
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.32, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
-      noise.connect(gain);
-      gain.connect(ctx.destination);
-      noise.start(now);
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 0.06, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.015));
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.3, now); g.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
+      src.connect(g); g.connect(ctx.destination); src.start(now);
     }
 
     function playStampSound() {
       if (!state.soundEnabled) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
+      const ctx = getAudioCtx(); if (!ctx) return;
       const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+      const osc = ctx.createOscillator(); const g = ctx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(220, now);
-      osc.frequency.exponentialRampToValueAtTime(90, now + 0.06);
-      gain.gain.setValueAtTime(0.22, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(now); osc.stop(now + 0.1);
+      osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(90, now + 0.06);
+      g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + 0.1);
+    }
+
+    function playErrorSound() {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator(); const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(180, now); osc.frequency.linearRampToValueAtTime(130, now + 0.18);
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + 0.24);
     }
 
     function playFreezeSound() {
       if (!state.soundEnabled) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
+      const ctx = getAudioCtx(); if (!ctx) return;
       const now = ctx.currentTime;
       [659.25, 783.99, 1046.5, 1318.5].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        const t = now + i * 0.055;
+        const osc = ctx.createOscillator(); const g = ctx.createGain();
+        osc.type = 'triangle'; const t = now + i * 0.055;
         osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.linearRampToValueAtTime(0.09, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(t); osc.stop(t + 0.32);
+        g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.09, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + 0.32);
       });
     }
 
     function playTrophySound() {
       if (!state.soundEnabled) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
+      const ctx = getAudioCtx(); if (!ctx) return;
       const now = ctx.currentTime;
       [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        const t = now + i * 0.07;
+        const osc = ctx.createOscillator(); const g = ctx.createGain();
+        osc.type = 'triangle'; const t = now + i * 0.07;
         osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(t); osc.stop(t + 0.55);
+        g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.11, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+        osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + 0.55);
       });
     }
 
     function playEnvelopeSound() {
       if (!state.soundEnabled) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
+      const ctx = getAudioCtx(); if (!ctx) return;
       const now = ctx.currentTime;
       [440, 554.37, 659.25].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        const t = now + i * 0.09;
+        const osc = ctx.createOscillator(); const g = ctx.createGain();
+        osc.type = 'sine'; const t = now + i * 0.09;
         osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.linearRampToValueAtTime(0.08, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(t); osc.stop(t + 0.38);
+        g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.08, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+        osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + 0.38);
       });
     }
 
@@ -1992,18 +1431,16 @@
     function showToast(msg) {
       const wrap = document.getElementById('toastContainer');
       const el = document.createElement('div');
-      el.className = 'toast';
-      el.textContent = msg;
+      el.className = 'toast'; el.textContent = msg;
       wrap.appendChild(el);
       setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.3s ease';
+        el.style.opacity = '0'; el.style.transition = 'opacity 0.3s ease';
         setTimeout(() => el.remove(), 300);
-      }, 2400);
+      }, 2600);
     }
 
     // ==============================
-    // localStorage 存取
+    // localStorage 讀寫
     // ==============================
     function loadData() {
       try {
@@ -2024,7 +1461,6 @@
           saveData();
         }
       } catch (e) {
-        console.warn('無法讀取 localStorage', e);
         state.habits = DEFAULT_HABITS.map(h => ({ ...h }));
       }
       applyTheme(state.theme, false);
@@ -2046,7 +1482,6 @@
         }));
       } catch (e) {
         showToast('⚠️ 瀏覽器儲存空間已滿，建議刪除部分舊照片');
-        console.warn('無法寫入 localStorage', e);
       }
     }
 
@@ -2060,6 +1495,91 @@
     }
 
     // ==============================
+    // 🤖 AI 圖像辨識 (TensorFlow.js + MobileNet)
+    // ==============================
+    async function ensureModelLoaded() {
+      if (mobilenetModel) return mobilenetModel;
+      if (typeof mobilenet === 'undefined') {
+        throw new Error('MobileNet CDN 尚未載入，請確認網路連線。');
+      }
+      mobilenetModel = await mobilenet.load({ version: 2, alpha: 1.0 });
+      return mobilenetModel;
+    }
+
+    function parseKeywords(str) {
+      return (str || '')
+        .split(/[,，\n]+/)
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean);
+    }
+
+    async function verifyPhotoWithAI(imgElement) {
+      const box = document.getElementById('aiResultBox');
+      const confirmBtn = document.getElementById('confirmPhotoCheckinBtn');
+      const retryBtn = document.getElementById('retryAiModelBtn');
+
+      aiVerifiedPassed = false;
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = '🔒 AI 辨識中...';
+      retryBtn.classList.add('hidden');
+
+      box.className = 'ai-result-box loading';
+      box.classList.remove('hidden');
+      box.innerHTML = `<span class="ai-spinner"></span>正在載入 AI 模型並辨識照片內容，請稍候...`;
+
+      try {
+        const model = await ensureModelLoaded();
+        const predictions = await model.classify(imgElement, 5);
+
+        const keywords = parseKeywords(cameraTargetHabit?.keywords || '');
+        const matchedPreds = [];
+
+        predictions.forEach(p => {
+          const cls = p.className.toLowerCase();
+          const hit = keywords.some(kw => cls.includes(kw));
+          if (hit) matchedPreds.push(`${p.className} (${Math.round(p.probability * 100)}%)`);
+        });
+
+        const top3Text = predictions
+          .slice(0, 3)
+          .map(p => `${p.className} (${Math.round(p.probability * 100)}%)`)
+          .join('、');
+
+        if (keywords.length > 0 && matchedPreds.length > 0) {
+          aiVerifiedPassed = true;
+          box.className = 'ai-result-box pass';
+          box.innerHTML = `
+            <div style="font-weight:700; margin-bottom:4px;">✅ AI 驗證通過！偵測到相關物品</div>
+            <div style="font-size:11px; color:var(--text-main);">符合項目：${matchedPreds.join('、')}</div>
+          `;
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = '✅ 確認照片並打卡';
+        } else {
+          aiVerifiedPassed = false;
+          playErrorSound();
+          box.className = 'ai-result-box fail';
+          box.innerHTML = `
+            <div style="font-weight:700; margin-bottom:4px;">❌ 照片與任務無關，無法打卡！</div>
+            <div style="font-size:11px; margin-bottom:4px;">AI 看到的是：<strong>${top3Text || '無法辨識'}</strong></div>
+            <div style="font-size:11px;">請重拍與「${cameraTargetHabit?.name || ''}」相關的物品（例如：${keywords.slice(0, 5).join(', ')}）</div>
+          `;
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = '🔒 非相關照片，無法打卡';
+        }
+      } catch (err) {
+        aiVerifiedPassed = false;
+        box.className = 'ai-result-box fail';
+        box.innerHTML = `
+          <div style="font-weight:700; margin-bottom:4px;">⚠️ AI 模型載入失敗</div>
+          <div style="font-size:11px;">無法連線至 TensorFlow/MobileNet CDN，請檢查網路後點擊「重新載入 AI」。為確保驗證嚴謹性，離線時無法直接打卡。</div>
+        `;
+        retryBtn.classList.remove('hidden');
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = '🔒 尚未完成 AI 驗證';
+      }
+    }
+
+    // ==============================
     // 📷 相機控制與照片壓縮
     // ==============================
     function stopCameraStream() {
@@ -2067,24 +1587,20 @@
         activeCameraStream.getTracks().forEach(track => track.stop());
         activeCameraStream = null;
       }
-      const video = document.getElementById('cameraVideo');
-      video.srcObject = null;
+      document.getElementById('cameraVideo').srcObject = null;
     }
 
     function compressImageSource(source, sourceWidth, sourceHeight) {
       const canvas = document.getElementById('captureCanvas');
-      const maxWidth = 400;
+      const maxWidth = 360;
       const scale = sourceWidth > maxWidth ? maxWidth / sourceWidth : 1;
-      const targetW = Math.round(sourceWidth * scale);
-      const targetH = Math.round(sourceHeight * scale);
-      canvas.width = targetW;
-      canvas.height = targetH;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(source, 0, 0, targetW, targetH);
+      canvas.width = Math.round(sourceWidth * scale);
+      canvas.height = Math.round(sourceHeight * scale);
+      canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
       return canvas.toDataURL('image/jpeg', 0.65);
     }
 
-    function showCapturedPreview(dataUrl) {
+    function showCapturedPreviewAndVerify(dataUrl) {
       capturedPhotoDataUrl = dataUrl;
       stopCameraStream();
       document.getElementById('cameraVideo').classList.add('hidden');
@@ -2092,6 +1608,7 @@
       document.getElementById('cameraFallback').classList.add('hidden');
 
       const previewImg = document.getElementById('cameraPreviewImg');
+      previewImg.onload = () => verifyPhotoWithAI(previewImg);
       previewImg.src = dataUrl;
       previewImg.classList.remove('hidden');
 
@@ -2108,56 +1625,45 @@
       const captureBtn = document.getElementById('capturePhotoBtn');
 
       capturedPhotoDataUrl = null;
+      aiVerifiedPassed = false;
       previewImg.classList.add('hidden');
+      document.getElementById('aiResultBox').classList.add('hidden');
       document.getElementById('camLiveControls').classList.remove('hidden');
       document.getElementById('camPreviewControls').classList.add('hidden');
 
       stopCameraStream();
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        video.classList.add('hidden');
-        vf.classList.add('hidden');
-        fallback.classList.remove('hidden');
+        video.classList.add('hidden'); vf.classList.add('hidden'); fallback.classList.remove('hidden');
         statusMsg.textContent = '目前瀏覽器不支援即時相機預覽';
         captureBtn.disabled = true;
-        captureBtn.style.opacity = '0.5';
         return;
       }
 
       fallback.classList.remove('hidden');
       statusMsg.textContent = '正在啟動相機...';
-      video.classList.add('hidden');
-      vf.classList.add('hidden');
+      video.classList.add('hidden'); vf.classList.add('hidden');
       captureBtn.disabled = true;
-      captureBtn.style.opacity = '0.5';
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment' },
-          audio: false,
-        });
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
         activeCameraStream = stream;
         video.srcObject = stream;
-        video.classList.remove('hidden');
-        vf.classList.remove('hidden');
-        fallback.classList.add('hidden');
+        video.classList.remove('hidden'); vf.classList.remove('hidden'); fallback.classList.add('hidden');
         captureBtn.disabled = false;
-        captureBtn.style.opacity = '1';
       } catch (err) {
-        video.classList.add('hidden');
-        vf.classList.add('hidden');
-        fallback.classList.remove('hidden');
+        video.classList.add('hidden'); vf.classList.add('hidden'); fallback.classList.remove('hidden');
         statusMsg.textContent = '無法存取相機（權限被拒或無攝影機）';
         captureBtn.disabled = true;
-        captureBtn.style.opacity = '0.5';
       }
     }
 
     function openCameraModal(habit, dateKey) {
-      cameraTargetHabitId = habit.id;
+      cameraTargetHabit = habit;
       cameraTargetDateKey = dateKey;
+      const kws = parseKeywords(habit.keywords).slice(0, 4).join(' / ');
       document.getElementById('cameraHabitTitle').textContent = habit.name;
-      document.getElementById('cameraPromptText').textContent = `請拍下與「${habit.name}」相關的照片來完成打卡`;
+      document.getElementById('cameraPromptText').textContent = `建議拍攝物品：${kws || '相關物件'}（非相關照片無法打卡）`;
       document.getElementById('cameraModal').classList.add('open');
       startLiveCamera();
     }
@@ -2165,9 +1671,8 @@
     function closeCameraModal() {
       stopCameraStream();
       document.getElementById('cameraModal').classList.remove('open');
-      cameraTargetHabitId = null;
-      cameraTargetDateKey = null;
-      capturedPhotoDataUrl = null;
+      cameraTargetHabit = null; cameraTargetDateKey = null;
+      capturedPhotoDataUrl = null; aiVerifiedPassed = false;
     }
 
     function openLightbox(dateKey, habitId) {
@@ -2175,7 +1680,7 @@
       const photoUrl = state.photos[dateKey]?.[habitId];
       if (!photoUrl) return;
       lightboxTarget = { dateKey, habitId };
-      document.getElementById('lightboxTitle').textContent = habit ? habit.name : '打卡認證照片';
+      document.getElementById('lightboxTitle').textContent = habit ? habit.name : 'AI 認證照片';
       const d = parseDateKey(dateKey);
       document.getElementById('lightboxDate').textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日・${WEEKDAY_NAMES[d.getDay()]}`;
       document.getElementById('lightboxImg').src = photoUrl;
@@ -2187,12 +1692,11 @@
     }
 
     // ==============================
-    // 核心統計與生態系計算
+    // 統計與生態系邏輯
     // ==============================
     function isDateActive(dateKey) {
       if (state.frozenDates.includes(dateKey)) return true;
-      const list = state.records[dateKey] || [];
-      return list.some(id => state.habits.some(h => h.id === id));
+      return (state.records[dateKey] || []).some(id => state.habits.some(h => h.id === id));
     }
 
     function getAllActiveDatesSorted() {
@@ -2204,8 +1708,7 @@
     function getTotalCheckinsCount() {
       let total = 0;
       Object.keys(state.records).forEach(k => {
-        const list = state.records[k] || [];
-        total += list.filter(id => state.habits.some(h => h.id === id)).length;
+        total += (state.records[k] || []).filter(id => state.habits.some(h => h.id === id)).length;
       });
       return total;
     }
@@ -2214,16 +1717,12 @@
       const activeDates = getAllActiveDatesSorted();
       if (activeDates.length === 0) return 0;
       let checkDate = parseDateKey(state.selectedDate);
-      if (!isDateActive(state.selectedDate)) {
-        checkDate = parseDateKey(activeDates[activeDates.length - 1]);
-      }
+      if (!isDateActive(state.selectedDate)) checkDate = parseDateKey(activeDates[activeDates.length - 1]);
       let streak = 0;
       while (true) {
         const key = formatDateKey(checkDate.getFullYear(), checkDate.getMonth(), checkDate.getDate());
-        if (isDateActive(key)) {
-          streak++;
-          checkDate.setDate(checkDate.getDate() - 1);
-        } else break;
+        if (isDateActive(key)) { streak++; checkDate.setDate(checkDate.getDate() - 1); }
+        else break;
       }
       return streak;
     }
@@ -2234,31 +1733,25 @@
         (state.records[k] || []).some(id => state.habits.some(h => h.id === id))
       ).length;
       const earned = Math.floor(realCheckedDays / 7);
-      const available = Math.max(0, earned - state.frozenDates.length);
-      return { available, progressToNext: realCheckedDays % 7 };
+      return { available: Math.max(0, earned - state.frozenDates.length), progressToNext: realCheckedDays % 7 };
     }
 
     function evaluateGardenWeather() {
       const activeDates = getAllActiveDatesSorted();
       if (activeDates.length === 0) return { rainy: false, rescueKey: null };
       const selDate = parseDateKey(state.selectedDate);
-      const prevDate = new Date(selDate);
-      prevDate.setDate(selDate.getDate() - 1);
+      const prevDate = new Date(selDate); prevDate.setDate(selDate.getDate() - 1);
       const prevKey = formatDateKey(prevDate.getFullYear(), prevDate.getMonth(), prevDate.getDate());
       const firstDate = parseDateKey(activeDates[0]);
-      const streak = calculateCurrentStreak();
-      if (prevDate >= firstDate && !isDateActive(prevKey) && streak < 2) {
+      if (prevDate >= firstDate && !isDateActive(prevKey) && calculateCurrentStreak() < 2) {
         return { rainy: true, rescueKey: prevKey };
       }
       return { rainy: false, rescueKey: null };
     }
 
     function getValidCompletedCountForHabitInMonth(habitId, y, mIdx) {
-      const days = getDaysInMonth(y, mIdx);
-      let c = 0;
-      for (let d = 1; d <= days; d++) {
-        if ((state.records[formatDateKey(y, mIdx, d)] || []).includes(habitId)) c++;
-      }
+      const days = getDaysInMonth(y, mIdx); let c = 0;
+      for (let d = 1; d <= days; d++) if ((state.records[formatDateKey(y, mIdx, d)] || []).includes(habitId)) c++;
       return c;
     }
 
@@ -2285,27 +1778,22 @@
       if (totalHabits === 0) return { unlocked: false, metCount: 0, totalHabits: 0 };
       let metCount = 0;
       state.habits.forEach(h => {
-        const done = getValidCompletedCountForHabitInMonth(h.id, y, mIdx);
-        const goal = Number(h.goal) || getDaysInMonth(y, mIdx);
-        if (done >= goal) metCount++;
+        if (getValidCompletedCountForHabitInMonth(h.id, y, mIdx) >= (Number(h.goal) || getDaysInMonth(y, mIdx))) metCount++;
       });
       return { unlocked: metCount === totalHabits, metCount, totalHabits };
     }
 
     function getUnlockedBadgeCountInYear(y) {
-      let c = 0;
-      for (let m = 0; m < 12; m++) if (getMonthBadgeStatus(y, m).unlocked) c++;
-      return c;
+      let c = 0; for (let m = 0; m < 12; m++) if (getMonthBadgeStatus(y, m).unlocked) c++; return c;
     }
 
     // ==============================
-    // 畫面渲染：奇幻小花園
+    // 畫面渲染
     // ==============================
     function renderGarden() {
       const totalCheckins = getTotalCheckinsCount();
       const weather = evaluateGardenWeather();
       const card = document.getElementById('gardenCard');
-      const weatherIcon = document.getElementById('gardenWeatherIcon');
       const statusPill = document.getElementById('gardenStatusPill');
       const stage = document.getElementById('gardenStage');
       const rescueBtn = document.getElementById('gardenRescueBtn');
@@ -2313,7 +1801,7 @@
 
       if (weather.rainy) {
         card.classList.add('rainy');
-        weatherIcon.textContent = '🌧️';
+        document.getElementById('gardenWeatherIcon').textContent = '🌧️';
         statusPill.textContent = '缺水陰雨（連續打卡 2 天放晴）';
         statusPill.classList.add('wilted');
         const freezeInfo = calculateFreezeCards();
@@ -2321,17 +1809,13 @@
           rescueBtn.classList.remove('hidden');
           rescueBtn.onclick = () => {
             const d = parseDateKey(weather.rescueKey);
-            state.viewYear = d.getFullYear();
-            state.viewMonth = d.getMonth();
-            state.selectedDate = weather.rescueKey;
+            state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); state.selectedDate = weather.rescueKey;
             renderAll();
           };
-        } else {
-          rescueBtn.classList.add('hidden');
-        }
+        } else rescueBtn.classList.add('hidden');
       } else {
         card.classList.remove('rainy');
-        weatherIcon.textContent = '☀️';
+        document.getElementById('gardenWeatherIcon').textContent = '☀️';
         statusPill.textContent = totalCheckins === 0 ? '晴朗等待發芽' : '生氣勃勃・晴朗';
         statusPill.classList.remove('wilted');
         rescueBtn.classList.add('hidden');
@@ -2339,42 +1823,34 @@
 
       stage.innerHTML = '';
       if (totalCheckins === 0) {
-        stage.innerHTML = `<p class="garden-empty-text">每拍照認證完成一次習慣，花園裡就會長出新的植物或小動物喔 🌱</p>`;
+        stage.innerHTML = `<p class="garden-empty-text">每通過一次 AI 拍照認證打卡，花園裡就會長出新的植物或小生物喔 🌱</p>`;
       } else {
         const displayCount = Math.min(totalCheckins, 24);
         for (let i = 0; i < displayCount; i++) {
           const span = document.createElement('span');
-          span.className = 'garden-item';
-          span.textContent = GARDEN_ITEMS[i % GARDEN_ITEMS.length];
-          span.title = `第 ${i + 1} 次打卡成長的生態`;
+          span.className = 'garden-item'; span.textContent = GARDEN_ITEMS[i % GARDEN_ITEMS.length];
           stage.appendChild(span);
         }
         if (totalCheckins > 24) {
           const more = document.createElement('span');
-          more.className = 'pill primary';
-          more.textContent = `+${totalCheckins - 24} 件`;
+          more.className = 'pill primary'; more.textContent = `+${totalCheckins - 24} 件`;
           stage.appendChild(more);
         }
       }
     }
 
-    // ==============================
-    // 畫面渲染：統計數據與三大亮點
-    // ==============================
     function renderStats() {
       document.getElementById('currentStreakCount').textContent = calculateCurrentStreak();
       const freezeInfo = calculateFreezeCards();
       document.getElementById('freezeCardsCount').textContent = freezeInfo.available;
       document.getElementById('freezeProgressText').textContent = state.habits.length === 0
-        ? '每連續 7 天自動獎勵 1 張'
-        : `再打卡 ${7 - freezeInfo.progressToNext} 天獲得下 1 張`;
+        ? '每連續 7 天自動獎勵 1 張' : `再打卡 ${7 - freezeInfo.progressToNext} 天獲得下 1 張`;
 
       const { completed, totalGoal, rate } = calculateMonthlyStats();
       document.getElementById('statsMonthLabel').textContent = `${state.viewYear} 年 ${state.viewMonth + 1} 月`;
       document.getElementById('monthlyRate').textContent = rate;
       document.getElementById('monthlyProgressBar').style.width = `${rate}%`;
       document.getElementById('monthlyRatioText').textContent = `已完成 ${completed} / ${totalGoal} 次目標`;
-
       document.getElementById('showcaseCounterBadge').textContent = getAllTrophyDates().length + getUnlockedBadgeCountInYear(state.viewYear);
 
       renderWeekdayChart();
@@ -2387,33 +1863,24 @@
       const container = document.getElementById('weekdayChart');
       const bestLabel = document.getElementById('bestWeekdayText');
       container.innerHTML = '';
-
       const stats = WEEKDAY_MON_FIRST.map(item => ({ ...item, total: 0, done: 0 }));
-      const totalHabits = state.habits.length;
-      if (totalHabits > 0) {
+      if (state.habits.length > 0) {
         Object.keys(state.records).forEach(k => {
           const done = (state.records[k] || []).filter(id => state.habits.some(h => h.id === id)).length;
           const target = stats.find(s => s.jsDay === parseDateKey(k).getDay());
-          if (target) { target.done += done; target.total += totalHabits; }
+          if (target) { target.done += done; target.total += state.habits.length; }
         });
       }
-
       let bestRate = 0, bestDay = '';
       stats.forEach(s => {
         const rate = s.total > 0 ? Math.round((s.done / s.total) * 100) : 0;
         if (rate > bestRate) { bestRate = rate; bestDay = s.label; }
-        const col = document.createElement('div');
-        col.className = 'weekday-col';
-        const bar = document.createElement('div');
-        bar.className = 'weekday-bar';
+        const col = document.createElement('div'); col.className = 'weekday-col';
+        const bar = document.createElement('div'); bar.className = 'weekday-bar';
         bar.style.height = `${rate === 0 ? 12 : Math.max(18, rate)}%`;
         bar.style.backgroundColor = rate === 0 ? 'var(--bg-subtle)' : (rate >= 80 ? 'var(--primary)' : 'var(--accent)');
-        bar.title = `週${s.label}：平均達成率 ${rate}%`;
-        const lbl = document.createElement('span');
-        lbl.className = 'weekday-lbl';
-        lbl.textContent = s.label;
-        col.appendChild(bar); col.appendChild(lbl);
-        container.appendChild(col);
+        const lbl = document.createElement('span'); lbl.className = 'weekday-lbl'; lbl.textContent = s.label;
+        col.appendChild(bar); col.appendChild(lbl); container.appendChild(col);
       });
       bestLabel.textContent = bestRate > 0 ? `執行力最強：週${bestDay} (${bestRate}%)` : '尚未有打卡紀錄';
     }
@@ -2431,16 +1898,12 @@
       document.getElementById('badgeProgressBar').style.width = `${status.totalHabits > 0 ? Math.round((status.metCount / status.totalHabits) * 100) : 0}%`;
 
       if (status.unlocked) {
-        card.classList.add('unlocked');
-        iconBox.classList.add('unlocked');
-        pill.className = 'pill accent';
-        pill.textContent = '✨ 已解鎖';
+        card.classList.add('unlocked'); iconBox.classList.add('unlocked');
+        pill.className = 'pill accent'; pill.textContent = '✨ 已解鎖';
         document.getElementById('badgeSubtitle').textContent = '恭喜你達成這個月所有的目標！';
       } else {
-        card.classList.remove('unlocked');
-        iconBox.classList.remove('unlocked');
-        pill.className = 'pill';
-        pill.textContent = '尚未解鎖';
+        card.classList.remove('unlocked'); iconBox.classList.remove('unlocked');
+        pill.className = 'pill'; pill.textContent = '尚未解鎖';
         document.getElementById('badgeSubtitle').textContent = status.totalHabits === 0
           ? '新增習慣並達成所有月目標即可點亮 ✨'
           : `再完成 ${status.totalHabits - status.metCount} 項習慣的本月目標就能解鎖！`;
@@ -2458,30 +1921,19 @@
       const hint = document.getElementById('capsuleUnlockHint');
 
       if (!capsule) {
-        draftView.classList.remove('hidden');
-        sealedView.classList.add('hidden');
-        openedView.classList.add('hidden');
+        draftView.classList.remove('hidden'); sealedView.classList.add('hidden'); openedView.classList.add('hidden');
         document.getElementById('capsuleInput').value = '';
       } else if (capsule.opened) {
-        draftView.classList.add('hidden');
-        sealedView.classList.add('hidden');
-        openedView.classList.remove('hidden');
+        draftView.classList.add('hidden'); sealedView.classList.add('hidden'); openedView.classList.remove('hidden');
         document.getElementById('capsuleOpenedText').textContent = capsule.text;
       } else {
-        draftView.classList.add('hidden');
-        sealedView.classList.remove('hidden');
-        openedView.classList.add('hidden');
-
+        draftView.classList.add('hidden'); sealedView.classList.remove('hidden'); openedView.classList.add('hidden');
         const badgeUnlocked = getMonthBadgeStatus(state.viewYear, state.viewMonth).unlocked;
         const lastDay = new Date(state.viewYear, state.viewMonth, getDaysInMonth(state.viewYear, state.viewMonth));
-        const canOpen = badgeUnlocked || today >= lastDay;
-
-        if (canOpen) {
-          hint.textContent = '條件已達成！點擊拆開閱讀 ✨';
-          openBtn.classList.remove('hidden');
+        if (badgeUnlocked || today >= lastDay) {
+          hint.textContent = '條件已達成！點擊拆開閱讀 ✨'; openBtn.classList.remove('hidden');
         } else {
-          hint.textContent = '解鎖當月徽章或到達月底即可拆開';
-          openBtn.classList.add('hidden');
+          hint.textContent = '解鎖當月徽章或到達月底即可拆開'; openBtn.classList.add('hidden');
         }
       }
     }
@@ -2489,56 +1941,40 @@
     function renderMoodInsight() {
       const box = document.getElementById('moodInsightBox');
       if (state.habits.length === 0) {
-        box.innerHTML = '新增習慣並記錄心情後，這裡會自動幫你找出「哪個習慣最能帶來好心情」喔 ✨';
+        box.innerHTML = '新增習慣並記錄心情後，這裡會自動幫你分析出「哪個習慣最能帶來好心情」喔 ✨';
         return;
       }
-
-      const positiveMoodIds = MOOD_OPTIONS.filter(m => m.positive).map(m => m.id);
+      const posIds = MOOD_OPTIONS.filter(m => m.positive).map(m => m.id);
       let bestHabit = null, bestRate = -1, bestSamples = 0;
-
       state.habits.forEach(habit => {
-        let totalWithMood = 0, positiveCount = 0;
-        Object.keys(state.notes).forEach(dateKey => {
-          const mood = state.notes[dateKey]?.mood;
+        let total = 0, pos = 0;
+        Object.keys(state.notes).forEach(k => {
+          const mood = state.notes[k]?.mood;
           if (!mood) return;
-          if ((state.records[dateKey] || []).includes(habit.id)) {
-            totalWithMood++;
-            if (positiveMoodIds.includes(mood)) positiveCount++;
+          if ((state.records[k] || []).includes(habit.id)) {
+            total++; if (posIds.includes(mood)) pos++;
           }
         });
-        if (totalWithMood > 0) {
-          const rate = Math.round((positiveCount / totalWithMood) * 100);
-          if (rate > bestRate || (rate === bestRate && totalWithMood > bestSamples)) {
-            bestRate = rate;
-            bestHabit = habit;
-            bestSamples = totalWithMood;
-          }
+        if (total > 0) {
+          const r = Math.round((pos / total) * 100);
+          if (r > bestRate || (r === bestRate && total > bestSamples)) { bestRate = r; bestHabit = habit; bestSamples = total; }
         }
       });
-
-      if (bestHabit) {
-        box.innerHTML = `<span>有完成 <strong style="color:${bestHabit.color};">「${bestHabit.name}」</strong> 的日子，你的好心情機率高達 <strong style="color:var(--primary); font-size:15px;">${bestRate}%</strong>（共分析 ${bestSamples} 天）！</span>`;
-      } else {
-        box.innerHTML = '記錄幾天習慣打卡與每日心情後，這裡會自動幫你分析出「哪個習慣最能帶來好心情」喔 ✨';
-      }
+      box.innerHTML = bestHabit
+        ? `<span>有完成 <strong style="color:${bestHabit.color};">「${bestHabit.name}」</strong> 的日子，你的好心情機率高達 <strong style="color:var(--primary); font-size:15px;">${bestRate}%</strong>（共分析 ${bestSamples} 天）！</span>`
+        : '記錄幾天習慣打卡與每日心情後，這裡會自動幫你分析出「哪個習慣最能帶來好心情」喔 ✨';
     }
 
-    // ==============================
-    // 畫面渲染：月曆與清單
-    // ==============================
     function renderFilterTabs() {
-      const wrap = document.getElementById('filterTabsContainer');
-      wrap.innerHTML = '';
-      const allBtn = document.createElement('button');
-      allBtn.type = 'button';
+      const wrap = document.getElementById('filterTabsContainer'); wrap.innerHTML = '';
+      const allBtn = document.createElement('button'); allBtn.type = 'button';
       allBtn.className = `filter-pill ${state.filterHabitId === 'all' ? 'active' : ''}`;
       allBtn.textContent = '全部習慣';
       allBtn.onclick = () => { state.filterHabitId = 'all'; renderFilterTabs(); renderCalendar(); };
       wrap.appendChild(allBtn);
 
       state.habits.forEach(h => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
+        const btn = document.createElement('button'); btn.type = 'button';
         const isActive = state.filterHabitId === h.id;
         btn.className = 'filter-pill';
         if (isActive) { btn.style.backgroundColor = h.color; btn.style.color = '#FFFFFF'; }
@@ -2550,69 +1986,53 @@
 
     function renderCalendar() {
       document.getElementById('calendarTitle').textContent = `${state.viewYear} 年 ${state.viewMonth + 1} 月`;
-      const grid = document.getElementById('calendarGrid');
-      grid.innerHTML = '';
-
+      const grid = document.getElementById('calendarGrid'); grid.innerHTML = '';
       const firstDay = new Date(state.viewYear, state.viewMonth, 1).getDay();
       const daysInMonth = getDaysInMonth(state.viewYear, state.viewMonth);
       const totalHabits = state.habits.length;
       const filterHabit = state.filterHabitId !== 'all' ? state.habits.find(h => h.id === state.filterHabitId) : null;
 
       for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
-
       for (let day = 1; day <= daysInMonth; day++) {
         const dateKey = formatDateKey(state.viewYear, state.viewMonth, day);
         const dayRecords = (state.records[dateKey] || []).filter(id => state.habits.some(h => h.id === id));
         const isFrozen = state.frozenDates.includes(dateKey);
         const hasNote = state.notes[dateKey] && (state.notes[dateKey].mood || (state.notes[dateKey].text && state.notes[dateKey].text.trim()));
 
-        const cell = document.createElement('button');
-        cell.type = 'button';
+        const cell = document.createElement('button'); cell.type = 'button';
         cell.className = `cal-cell ${state.selectedDate === dateKey ? 'selected' : ''}`;
-
         let darkBg = false;
         if (filterHabit) {
           if (dayRecords.includes(filterHabit.id)) { cell.style.backgroundColor = filterHabit.color; darkBg = true; }
         } else {
           const ratio = totalHabits > 0 ? dayRecords.length / totalHabits : 0;
-          if (dayRecords.length === 0) {
-            if (isFrozen) cell.style.backgroundColor = 'var(--accent-soft)';
-          } else if (ratio >= 1) { cell.style.backgroundColor = 'var(--heat-3)'; darkBg = true; }
+          if (dayRecords.length === 0) { if (isFrozen) cell.style.backgroundColor = 'var(--accent-soft)'; }
+          else if (ratio >= 1) { cell.style.backgroundColor = 'var(--heat-3)'; darkBg = true; }
           else if (ratio >= 0.5) cell.style.backgroundColor = 'var(--heat-2)';
           else cell.style.backgroundColor = 'var(--heat-1)';
         }
 
-        const num = document.createElement('span');
-        num.className = 'cal-num';
+        const num = document.createElement('span'); num.className = 'cal-num';
         num.style.color = darkBg ? (state.theme === 'dark' ? '#10151C' : '#FFFFFF') : 'var(--text-main)';
-        num.textContent = day;
-        cell.appendChild(num);
+        num.textContent = day; cell.appendChild(num);
 
         if (hasNote) {
-          const nd = document.createElement('span');
-          nd.className = 'cal-note-dot';
+          const nd = document.createElement('span'); nd.className = 'cal-note-dot';
           if (darkBg) nd.style.backgroundColor = '#FFFFFF';
           cell.appendChild(nd);
         }
 
-        const dots = document.createElement('div');
-        dots.className = 'cal-dots';
-        if (isFrozen) {
-          dots.textContent = '🎟️';
-          dots.style.fontSize = '10px';
-        } else if (!filterHabit) {
+        const dots = document.createElement('div'); dots.className = 'cal-dots';
+        if (isFrozen) { dots.textContent = '🎟️'; dots.style.fontSize = '10px'; }
+        else if (!filterHabit) {
           dayRecords.slice(0, 5).forEach(hId => {
             const h = state.habits.find(item => item.id === hId);
             if (h) {
-              const d = document.createElement('span');
-              d.className = 'cal-dot';
-              d.style.backgroundColor = darkBg ? '#FFFFFF' : h.color;
-              dots.appendChild(d);
+              const d = document.createElement('span'); d.className = 'cal-dot';
+              d.style.backgroundColor = darkBg ? '#FFFFFF' : h.color; dots.appendChild(d);
             }
           });
-        } else if (dayRecords.includes(filterHabit.id)) {
-          dots.innerHTML = `<span style="font-size:10px;color:#fff;font-weight:700;">✓</span>`;
-        }
+        } else if (dayRecords.includes(filterHabit.id)) dots.innerHTML = `<span style="font-size:10px;color:#fff;font-weight:700;">✓</span>`;
 
         cell.appendChild(dots);
         cell.onclick = () => { state.selectedDate = dateKey; renderAll(); };
@@ -2627,7 +2047,7 @@
     function renderDailyList(animatedHabitId = null) {
       const dObj = parseDateKey(state.selectedDate);
       document.getElementById('selectedDateTitle').textContent = `${dObj.getFullYear()} 年 ${dObj.getMonth() + 1} 月 ${dObj.getDate()} 日`;
-      document.getElementById('selectedDateSubtitle').textContent = `${WEEKDAY_NAMES[dObj.getDay()]}・點擊習慣即可開啟相機拍照打卡 📷`;
+      document.getElementById('selectedDateSubtitle').textContent = `${WEEKDAY_NAMES[dObj.getDay()]}・點擊習慣開啟相機，通過 AI 驗證才能打卡 🤖`;
 
       const container = document.getElementById('habitListContainer');
       const empty = document.getElementById('emptyHabitsState');
@@ -2638,12 +2058,9 @@
 
       container.innerHTML = '';
       if (state.habits.length === 0) {
-        empty.classList.remove('hidden');
-        banner.classList.add('hidden');
-        freezeBanner.classList.add('hidden');
-        frozenBanner.classList.add('hidden');
-        dailyBadge.textContent = '0 / 0';
-        return;
+        empty.classList.remove('hidden'); banner.classList.add('hidden');
+        freezeBanner.classList.add('hidden'); frozenBanner.classList.add('hidden');
+        dailyBadge.textContent = '0 / 0'; return;
       }
 
       empty.classList.add('hidden');
@@ -2661,21 +2078,14 @@
         const goal = Number(habit.goal) || getDaysInMonth(state.viewYear, state.viewMonth);
         const pct = Math.min(100, Math.round((monthDone / goal) * 100));
 
-        const item = document.createElement('div');
-        item.className = 'habit-item';
-        if (isDone) {
-          item.style.backgroundColor = hexToRgba(habit.color, 0.14);
-          item.style.borderColor = 'transparent';
-        }
+        const item = document.createElement('div'); item.className = 'habit-item';
+        if (isDone) { item.style.backgroundColor = hexToRgba(habit.color, 0.14); item.style.borderColor = 'transparent'; }
 
-        const stampChar = habit.stamp || '済';
         const stampHtml = isDone
-          ? `<div class="stamp-mark ${animatedHabitId === habit.id ? 'animate-stamp' : ''}" style="color:${habit.color};">${stampChar}</div>`
+          ? `<div class="stamp-mark ${animatedHabitId === habit.id ? 'animate-stamp' : ''}" style="color:${habit.color};">${habit.stamp || '済'}</div>`
           : `<div class="stamp-slot">📷</div>`;
-
         const thumbHtml = (isDone && photoUrl)
-          ? `<img src="${photoUrl}" class="proof-thumb" alt="打卡認證照片" title="點擊放大檢視照片">`
-          : '';
+          ? `<img src="${photoUrl}" class="proof-thumb" alt="AI 認證照片">` : '';
 
         item.innerHTML = `
           <div class="habit-item-top">
@@ -2683,7 +2093,7 @@
               ${stampHtml}
               <div style="min-width:0; flex:1;">
                 <p class="habit-name ${isDone ? 'done' : ''}">${habit.name}</p>
-                ${!isDone ? '<span class="habit-cam-hint">點擊拍照認證</span>' : ''}
+                ${!isDone ? '<span class="habit-cam-hint">🤖 點擊進行 AI 拍照驗證</span>' : '<span class="habit-cam-hint" style="color:var(--primary);">✅ 已通過 AI 驗證</span>'}
               </div>
             </div>
             <div class="habit-actions">
@@ -2694,8 +2104,7 @@
           </div>
           <div style="margin-top:10px; padding-left:52px;">
             <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-bottom:4px;">
-              <span>本月進度</span>
-              <strong>${monthDone} / ${goal} 天 (${pct}%)</strong>
+              <span>本月進度</span><strong>${monthDone} / ${goal} 天 (${pct}%)</strong>
             </div>
             <div class="progress-track" style="height:6px; background:var(--bg-card);">
               <div class="progress-fill" style="width:${pct}%; background:${habit.color};"></div>
@@ -2703,145 +2112,97 @@
           </div>
         `;
 
-        // 點擊卡片：未完成則開啟相機彈窗；已完成則放大照片或重拍
         item.onclick = () => {
-          if (!isDone) {
-            openCameraModal(habit, state.selectedDate);
-          } else if (photoUrl) {
-            openLightbox(state.selectedDate, habit.id);
-          } else {
-            openCameraModal(habit, state.selectedDate);
-          }
+          if (!isDone) openCameraModal(habit, state.selectedDate);
+          else if (photoUrl) openLightbox(state.selectedDate, habit.id);
+          else openCameraModal(habit, state.selectedDate);
         };
-
         const thumbEl = item.querySelector('.proof-thumb');
-        if (thumbEl) {
-          thumbEl.onclick = (e) => {
-            e.stopPropagation();
-            openLightbox(state.selectedDate, habit.id);
-          };
-        }
-
-        item.querySelector('.edit-btn').onclick = (e) => { e.stopPropagation(); openEditHabitModal(habit); };
-        item.querySelector('.del-btn').onclick = (e) => { e.stopPropagation(); openDeleteModal(habit); };
+        if (thumbEl) thumbEl.onclick = e => { e.stopPropagation(); openLightbox(state.selectedDate, habit.id); };
+        item.querySelector('.edit-btn').onclick = e => { e.stopPropagation(); openEditHabitModal(habit); };
+        item.querySelector('.del-btn').onclick = e => { e.stopPropagation(); openDeleteModal(habit); };
         container.appendChild(item);
       });
 
       dailyBadge.textContent = `${doneToday} / ${state.habits.length}`;
-      if (doneToday === state.habits.length) {
-        banner.classList.remove('hidden');
-        dailyBadge.className = 'pill primary';
-      } else {
-        banner.classList.add('hidden');
-        dailyBadge.className = 'pill';
-      }
+      if (doneToday === state.habits.length) { banner.classList.remove('hidden'); dailyBadge.className = 'pill primary'; }
+      else { banner.classList.add('hidden'); dailyBadge.className = 'pill'; }
 
-      if (isFrozen) {
-        frozenBanner.classList.remove('hidden');
-        freezeBanner.classList.add('hidden');
-      } else if (doneToday === 0 && freezeInfo.available > 0) {
-        frozenBanner.classList.add('hidden');
-        freezeBanner.classList.remove('hidden');
-      } else {
-        frozenBanner.classList.add('hidden');
-        freezeBanner.classList.add('hidden');
-      }
+      if (isFrozen) { frozenBanner.classList.remove('hidden'); freezeBanner.classList.add('hidden'); }
+      else if (doneToday === 0 && freezeInfo.available > 0) { frozenBanner.classList.add('hidden'); freezeBanner.classList.remove('hidden'); }
+      else { frozenBanner.classList.add('hidden'); freezeBanner.classList.add('hidden'); }
     }
 
     function completeHabitWithPhoto(dateKey, habitId, photoDataUrl) {
       if (!state.records[dateKey]) state.records[dateKey] = [];
-      const list = state.records[dateKey];
-      const wasAllDone = state.habits.length > 0 && state.habits.every(h => list.includes(h.id));
-
-      if (!list.includes(habitId)) {
-        list.push(habitId);
-      }
-
+      const wasAllDone = state.habits.length > 0 && state.habits.every(h => state.records[dateKey].includes(h.id));
+      if (!state.records[dateKey].includes(habitId)) state.records[dateKey].push(habitId);
       if (!state.photos[dateKey]) state.photos[dateKey] = {};
       state.photos[dateKey][habitId] = photoDataUrl;
 
-      playStampSound();
-      saveData();
-      renderGarden();
-      renderStats();
-      renderCalendar();
-      renderDailyList(habitId);
+      playStampSound(); saveData();
+      renderGarden(); renderStats(); renderCalendar(); renderDailyList(habitId);
 
       const isNowAllDone = state.habits.length > 0 && state.habits.every(h => (state.records[dateKey] || []).includes(h.id));
       if (!wasAllDone && isNowAllDone) {
-        setTimeout(() => {
-          playTrophySound();
-          openTrophyModal(dateKey);
-        }, 320);
+        setTimeout(() => { playTrophySound(); openTrophyModal(dateKey); }, 320);
       }
     }
 
     function renderMoodAndNote() {
       const wrap = document.getElementById('moodButtonsContainer');
-      const input = document.getElementById('dailyNoteInput');
       const note = state.notes[state.selectedDate] || { mood: '', text: '' };
       wrap.innerHTML = '';
-
       MOOD_OPTIONS.forEach(m => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
+        const btn = document.createElement('button'); btn.type = 'button';
         btn.className = `mood-btn ${note.mood === m.id ? 'active' : ''}`;
         btn.innerHTML = `<span class="mood-emoji">${m.emoji}</span><span class="mood-label">${m.label}</span>`;
         btn.onclick = () => {
           if (!state.notes[state.selectedDate]) state.notes[state.selectedDate] = { mood: '', text: '' };
           state.notes[state.selectedDate].mood = note.mood === m.id ? '' : m.id;
-          saveData();
-          renderMoodAndNote();
-          renderMoodInsight();
-          renderCalendar();
-          flashSaved();
+          saveData(); renderMoodAndNote(); renderMoodInsight(); renderCalendar(); flashSaved();
         };
         wrap.appendChild(btn);
       });
-      input.value = note.text || '';
+      document.getElementById('dailyNoteInput').value = note.text || '';
     }
 
     function flashSaved() {
       const el = document.getElementById('noteSavedIndicator');
-      el.style.opacity = '1';
-      setTimeout(() => { el.style.opacity = '0'; }, 1500);
+      el.style.opacity = '1'; setTimeout(() => { el.style.opacity = '0'; }, 1500);
     }
 
     // ==============================
-    // Modals: 新增/編輯習慣、刪除、獎盃、獎勵清單、榮譽展示櫃
+    // Modals 邏輯
     // ==============================
     const habitModal = document.getElementById('habitModal');
     const habitNameInput = document.getElementById('habitNameInput');
+    const habitPresetSelect = document.getElementById('habitPresetSelect');
+    const habitKeywordsInput = document.getElementById('habitKeywordsInput');
     const habitGoalRange = document.getElementById('habitGoalRange');
     const habitGoalInput = document.getElementById('habitGoalInput');
 
     function syncGoal(v) {
       const c = Math.max(1, Math.min(31, Number(v) || 20));
-      habitGoalRange.value = c;
-      habitGoalInput.value = c;
+      habitGoalRange.value = c; habitGoalInput.value = c;
       document.getElementById('habitGoalPreview').textContent = c;
     }
     habitGoalRange.oninput = e => syncGoal(e.target.value);
     habitGoalInput.oninput = e => syncGoal(e.target.value);
+    habitPresetSelect.onchange = e => { if (e.target.value) habitKeywordsInput.value = e.target.value; };
 
     function renderColorAndStampPickers() {
-      const cp = document.getElementById('colorPalette');
-      cp.innerHTML = '';
+      const cp = document.getElementById('colorPalette'); cp.innerHTML = '';
       COLOR_PALETTE.forEach(c => {
-        const b = document.createElement('button');
-        b.type = 'button';
+        const b = document.createElement('button'); b.type = 'button';
         b.className = `color-swatch ${selectedColorHex === c.hex ? 'active' : ''}`;
-        b.style.backgroundColor = c.hex;
-        b.textContent = selectedColorHex === c.hex ? '✓' : '';
+        b.style.backgroundColor = c.hex; b.textContent = selectedColorHex === c.hex ? '✓' : '';
         b.onclick = () => { selectedColorHex = c.hex; renderColorAndStampPickers(); };
         cp.appendChild(b);
       });
-
-      const sp = document.getElementById('stampChoices');
-      sp.innerHTML = '';
+      const sp = document.getElementById('stampChoices'); sp.innerHTML = '';
       STAMP_STYLES.forEach(st => {
-        const b = document.createElement('button');
-        b.type = 'button';
+        const b = document.createElement('button'); b.type = 'button';
         b.className = `stamp-choice-btn ${selectedStampChar === st ? 'active' : ''}`;
         b.textContent = st;
         b.onclick = () => { selectedStampChar = st; renderColorAndStampPickers(); };
@@ -2853,24 +2214,21 @@
       editingHabitId = null;
       document.getElementById('habitModalTitle').textContent = '新增一個好習慣';
       document.getElementById('habitModalSubmitBtn').textContent = '建立習慣';
-      habitNameInput.value = '';
+      habitNameInput.value = ''; habitPresetSelect.value = ''; habitKeywordsInput.value = 'cup, bottle, book, plant';
       selectedColorHex = COLOR_PALETTE[state.habits.length % COLOR_PALETTE.length].hex;
       selectedStampChar = STAMP_STYLES[state.habits.length % STAMP_STYLES.length];
-      syncGoal(20);
-      renderColorAndStampPickers();
-      habitModal.classList.add('open');
-      setTimeout(() => habitNameInput.focus(), 60);
+      syncGoal(20); renderColorAndStampPickers();
+      habitModal.classList.add('open'); setTimeout(() => habitNameInput.focus(), 60);
     }
 
     function openEditHabitModal(h) {
       editingHabitId = h.id;
       document.getElementById('habitModalTitle').textContent = '編輯習慣';
       document.getElementById('habitModalSubmitBtn').textContent = '儲存變更';
-      habitNameInput.value = h.name;
-      selectedColorHex = h.color;
-      selectedStampChar = h.stamp || '済';
-      syncGoal(h.goal || 20);
-      renderColorAndStampPickers();
+      habitNameInput.value = h.name; habitPresetSelect.value = '';
+      habitKeywordsInput.value = h.keywords || '';
+      selectedColorHex = h.color; selectedStampChar = h.stamp || '済';
+      syncGoal(h.goal || 20); renderColorAndStampPickers();
       habitModal.classList.add('open');
     }
 
@@ -2881,45 +2239,34 @@
     }
 
     function spawnConfetti() {
-      const c = document.getElementById('confettiContainer');
-      c.innerHTML = '';
+      const c = document.getElementById('confettiContainer'); c.innerHTML = '';
       const colors = ['#7C9A82', '#E5A97C', '#84A0B5', '#D97A96', '#F2C14E'];
       for (let i = 0; i < 24; i++) {
-        const p = document.createElement('div');
-        p.className = 'confetti-piece';
-        p.style.left = `${Math.random() * 100}%`;
-        p.style.backgroundColor = colors[i % colors.length];
-        p.style.animationDelay = `${Math.random() * 0.45}s`;
-        c.appendChild(p);
+        const p = document.createElement('div'); p.className = 'confetti-piece';
+        p.style.left = `${Math.random() * 100}%`; p.style.backgroundColor = colors[i % colors.length];
+        p.style.animationDelay = `${Math.random() * 0.45}s`; c.appendChild(p);
       }
     }
 
     function openTrophyModal(dateKey) {
       const d = parseDateKey(dateKey);
-      document.getElementById('trophyDateText').textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日的所有習慣都拍照完成囉！`;
+      document.getElementById('trophyDateText').textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日的所有習慣都通過 AI 驗證囉！`;
       const pool = state.rewards.length > 0 ? state.rewards : DEFAULT_QUOTES;
       const pick = pool[Math.floor(Math.random() * pool.length)];
       document.getElementById('luckySlipText').textContent = state.rewards.length > 0 ? `🎁 專屬獎勵：${pick}` : pick;
-      spawnConfetti();
-      document.getElementById('trophyModal').classList.add('open');
+      spawnConfetti(); document.getElementById('trophyModal').classList.add('open');
     }
 
     function renderRewardsList() {
-      const list = document.getElementById('rewardsList');
-      list.innerHTML = '';
+      const list = document.getElementById('rewardsList'); list.innerHTML = '';
       if (state.rewards.length === 0) {
         list.innerHTML = `<p style="text-align:center; font-size:12px; color:var(--text-muted); margin:12px 0;">尚未新增自訂獎勵，目前將隨機抽出溫暖語錄 ✨</p>`;
         return;
       }
       state.rewards.forEach((r, idx) => {
-        const row = document.createElement('div');
-        row.className = 'reward-row';
+        const row = document.createElement('div'); row.className = 'reward-row';
         row.innerHTML = `<span>🎁 ${r}</span><button type="button" class="icon-action-btn del" title="移除">✕</button>`;
-        row.querySelector('button').onclick = () => {
-          state.rewards.splice(idx, 1);
-          saveData();
-          renderRewardsList();
-        };
+        row.querySelector('button').onclick = () => { state.rewards.splice(idx, 1); saveData(); renderRewardsList(); };
         list.appendChild(row);
       });
     }
@@ -2933,18 +2280,12 @@
       };
       Object.keys(tabs).forEach(k => {
         const [btn, panel] = tabs[k];
-        if (k === tab) {
-          btn.className = 'btn btn-primary btn-sm';
-          panel.classList.remove('hidden');
-        } else {
-          btn.className = 'btn btn-subtle btn-sm';
-          panel.classList.add('hidden');
-        }
+        if (k === tab) { btn.className = 'btn btn-primary btn-sm'; panel.classList.remove('hidden'); }
+        else { btn.className = 'btn btn-subtle btn-sm'; panel.classList.add('hidden'); }
       });
     }
 
     function renderShowcase() {
-      // Tab 1: 獎盃
       const tDates = getAllTrophyDates();
       const tGrid = document.getElementById('showcaseTrophiesGrid');
       const tEmpty = document.getElementById('showcaseTrophiesEmpty');
@@ -2954,26 +2295,17 @@
         tEmpty.classList.add('hidden');
         tDates.slice().reverse().forEach(k => {
           const d = parseDateKey(k);
-          const tile = document.createElement('button');
-          tile.type = 'button';
-          tile.className = 'trophy-tile';
+          const tile = document.createElement('button'); tile.type = 'button'; tile.className = 'trophy-tile';
           tile.innerHTML = `<span style="font-size:26px;">🏆</span><strong style="font-size:12px;">${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}</strong><span style="font-size:10px;color:var(--text-muted);">點擊前往</span>`;
-          tile.onclick = () => {
-            state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); state.selectedDate = k;
-            document.getElementById('showcaseModal').classList.remove('open');
-            renderAll();
-          };
+          tile.onclick = () => { state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); state.selectedDate = k; document.getElementById('showcaseModal').classList.remove('open'); renderAll(); };
           tGrid.appendChild(tile);
         });
       }
 
-      // Tab 2: 徽章牆
-      const bGrid = document.getElementById('showcaseBadgesGrid');
-      bGrid.innerHTML = '';
+      const bGrid = document.getElementById('showcaseBadgesGrid'); bGrid.innerHTML = '';
       MONTHLY_BADGES.forEach((b, mIdx) => {
         const st = getMonthBadgeStatus(state.viewYear, mIdx);
-        const tile = document.createElement('div');
-        tile.className = `badge-tile ${st.unlocked ? 'unlocked' : ''}`;
+        const tile = document.createElement('div'); tile.className = `badge-tile ${st.unlocked ? 'unlocked' : ''}`;
         tile.innerHTML = `
           <div class="badge-icon-box ${st.unlocked ? 'unlocked' : ''}" style="width:48px;height:48px;font-size:24px;">${b.icon}</div>
           <span style="font-size:11px;color:var(--text-light);">${mIdx + 1} 月</span>
@@ -2983,51 +2315,34 @@
         bGrid.appendChild(tile);
       });
 
-      // Tab 3: 年度像素畫
       document.getElementById('pixelsYearLabel').textContent = state.viewYear;
-      const table = document.getElementById('pixelsTable');
-      table.innerHTML = '';
+      const table = document.getElementById('pixelsTable'); table.innerHTML = '';
       const thead = document.createElement('tr');
       thead.innerHTML = `<th></th>` + Array.from({ length: 12 }, (_, i) => `<th>${i+1}月</th>`).join('');
       table.appendChild(thead);
-
       for (let day = 1; day <= 31; day++) {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<th>${day}</th>`;
+        const tr = document.createElement('tr'); tr.innerHTML = `<th>${day}</th>`;
         for (let m = 0; m < 12; m++) {
-          const td = document.createElement('td');
-          const box = document.createElement('div');
-          if (day > getDaysInMonth(state.viewYear, m)) {
-            box.className = 'pixel-cell invalid';
-          } else {
+          const td = document.createElement('td'); const box = document.createElement('div');
+          if (day > getDaysInMonth(state.viewYear, m)) box.className = 'pixel-cell invalid';
+          else {
             const key = formatDateKey(state.viewYear, m, day);
-            const moodId = state.notes[key]?.mood;
-            const moodObj = MOOD_OPTIONS.find(x => x.id === moodId);
+            const moodObj = MOOD_OPTIONS.find(x => x.id === state.notes[key]?.mood);
             const doneCount = (state.records[key] || []).filter(id => state.habits.some(h => h.id === id)).length;
             box.className = 'pixel-cell';
-            if (moodObj) {
-              box.style.backgroundColor = moodObj.color;
-            } else if (doneCount > 0) {
-              box.style.backgroundColor = state.habits.length > 0 && doneCount >= state.habits.length ? 'var(--heat-3)' : 'var(--heat-2)';
-            }
+            if (moodObj) box.style.backgroundColor = moodObj.color;
+            else if (doneCount > 0) box.style.backgroundColor = state.habits.length > 0 && doneCount >= state.habits.length ? 'var(--heat-3)' : 'var(--heat-2)';
             box.title = `${key}${moodObj ? `・心情：${moodObj.label}` : ''}・完成 ${doneCount} 項`;
-            box.onclick = () => {
-              state.viewMonth = m; state.selectedDate = key;
-              document.getElementById('showcaseModal').classList.remove('open');
-              renderAll();
-            };
+            box.onclick = () => { state.viewMonth = m; state.selectedDate = key; document.getElementById('showcaseModal').classList.remove('open'); renderAll(); };
           }
-          td.appendChild(box);
-          tr.appendChild(td);
+          td.appendChild(box); tr.appendChild(td);
         }
         table.appendChild(tr);
       }
 
-      // Tab 4: 📸 打卡相簿 (拍立得風格)
       const albumGrid = document.getElementById('albumGrid');
       const albumEmpty = document.getElementById('albumEmpty');
       albumGrid.innerHTML = '';
-
       const entries = [];
       Object.keys(state.photos).sort().reverse().forEach(dateKey => {
         const map = state.photos[dateKey] || {};
@@ -3036,19 +2351,12 @@
           entries.push({ dateKey, habitId, habitName: h ? h.name : '已刪除習慣', url: map[habitId] });
         });
       });
-
-      if (entries.length === 0) {
-        albumEmpty.classList.remove('hidden');
-      } else {
+      if (entries.length === 0) albumEmpty.classList.remove('hidden');
+      else {
         albumEmpty.classList.add('hidden');
         entries.forEach(entry => {
-          const p = document.createElement('div');
-          p.className = 'polaroid';
-          p.innerHTML = `
-            <img src="${entry.url}" alt="${entry.habitName}">
-            <div class="polaroid-caption">${entry.habitName}</div>
-            <div class="polaroid-date">${entry.dateKey}</div>
-          `;
+          const p = document.createElement('div'); p.className = 'polaroid';
+          p.innerHTML = `<img src="${entry.url}" alt="${entry.habitName}"><div class="polaroid-caption">${entry.habitName}</div><div class="polaroid-date">${entry.dateKey}</div>`;
           p.onclick = () => openLightbox(entry.dateKey, entry.habitId);
           albumGrid.appendChild(p);
         });
@@ -3056,12 +2364,8 @@
     }
 
     function renderAll() {
-      renderGarden();
-      renderStats();
-      renderFilterTabs();
-      renderCalendar();
-      renderDailyList();
-      renderMoodAndNote();
+      renderGarden(); renderStats(); renderFilterTabs();
+      renderCalendar(); renderDailyList(); renderMoodAndNote();
     }
 
     // ==============================
@@ -3074,12 +2378,10 @@
     document.getElementById('soundToggleBtn').onclick = () => {
       state.soundEnabled = !state.soundEnabled;
       document.getElementById('soundToggleIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
-      saveData();
-      if (state.soundEnabled) playStampSound();
+      saveData(); if (state.soundEnabled) playStampSound();
       showToast(state.soundEnabled ? '已開啟微音效回饋 🔊' : '已切換為靜音模式 🔇');
     };
 
-    // 相機彈窗事件
     document.getElementById('closeCameraBtn').onclick = closeCameraModal;
     document.getElementById('cameraModal').onclick = e => { if (e.target.id === 'cameraModal') closeCameraModal(); };
 
@@ -3088,107 +2390,81 @@
       if (!activeCameraStream || !video.videoWidth) return;
       playShutterSound();
       const dataUrl = compressImageSource(video, video.videoWidth, video.videoHeight);
-      showCapturedPreview(dataUrl);
+      showCapturedPreviewAndVerify(dataUrl);
     };
 
-    document.getElementById('pickFileBtn').onclick = () => {
-      document.getElementById('photoFileInput').click();
-    };
-
+    document.getElementById('pickFileBtn').onclick = () => document.getElementById('photoFileInput').click();
     document.getElementById('photoFileInput').onchange = e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         const img = new Image();
         img.onload = () => {
           playShutterSound();
           const dataUrl = compressImageSource(img, img.width, img.height);
-          showCapturedPreview(dataUrl);
+          showCapturedPreviewAndVerify(dataUrl);
         };
         img.src = ev.target.result;
       };
-      reader.readAsDataURL(file);
-      e.target.value = '';
+      reader.readAsDataURL(file); e.target.value = '';
     };
 
-    document.getElementById('retakePhotoBtn').onclick = () => {
-      startLiveCamera();
+    document.getElementById('retakePhotoBtn').onclick = () => startLiveCamera();
+    document.getElementById('retryAiModelBtn').onclick = () => {
+      const img = document.getElementById('cameraPreviewImg');
+      if (img && img.src) verifyPhotoWithAI(img);
     };
 
     document.getElementById('confirmPhotoCheckinBtn').onclick = () => {
-      if (!capturedPhotoDataUrl || !cameraTargetHabitId || !cameraTargetDateKey) return;
-      const dateKey = cameraTargetDateKey;
-      const habitId = cameraTargetHabitId;
-      const photoUrl = capturedPhotoDataUrl;
+      if (!aiVerifiedPassed || !capturedPhotoDataUrl || !cameraTargetHabit || !cameraTargetDateKey) {
+        showToast('需先通過 AI 相關照片驗證才能打卡喔！');
+        return;
+      }
+      const dKey = cameraTargetDateKey, hId = cameraTargetHabit.id, url = capturedPhotoDataUrl;
       closeCameraModal();
-      completeHabitWithPhoto(dateKey, habitId, photoUrl);
-      showToast('拍照認證成功！已蓋下專屬印章 📷✨');
+      completeHabitWithPhoto(dKey, hId, url);
+      showToast('AI 驗證通過！已蓋下專屬印章 🤖✨');
     };
 
-    // 燈箱事件
     document.getElementById('closeLightboxBtn').onclick = closeLightbox;
     document.getElementById('lightboxModal').onclick = e => { if (e.target.id === 'lightboxModal') closeLightbox(); };
-
     document.getElementById('lightboxRetakeBtn').onclick = () => {
       const habit = state.habits.find(h => h.id === lightboxTarget.habitId);
       const dKey = lightboxTarget.dateKey;
-      closeLightbox();
-      if (habit) openCameraModal(habit, dKey);
+      closeLightbox(); if (habit) openCameraModal(habit, dKey);
     };
-
     document.getElementById('lightboxRemoveBtn').onclick = () => {
       const { dateKey, habitId } = lightboxTarget;
-      if (state.records[dateKey]) {
-        state.records[dateKey] = state.records[dateKey].filter(id => id !== habitId);
-      }
-      if (state.photos[dateKey] && state.photos[dateKey][habitId]) {
-        delete state.photos[dateKey][habitId];
-      }
-      saveData();
-      closeLightbox();
-      renderAll();
-      if (document.getElementById('showcaseModal').classList.contains('open')) {
-        renderShowcase();
-      }
+      if (state.records[dateKey]) state.records[dateKey] = state.records[dateKey].filter(id => id !== habitId);
+      if (state.photos[dateKey]?.[habitId]) delete state.photos[dateKey][habitId];
+      saveData(); closeLightbox(); renderAll();
+      if (document.getElementById('showcaseModal').classList.contains('open')) renderShowcase();
       showToast('已移除該次打卡紀錄與照片');
     };
 
-    // 補簽卡
     document.getElementById('useFreezeCardBtn').onclick = () => {
       const f = calculateFreezeCards();
       if (f.available <= 0 || state.frozenDates.includes(state.selectedDate)) return;
       state.frozenDates.push(state.selectedDate);
-      playFreezeSound();
-      saveData();
-      renderAll();
+      playFreezeSound(); saveData(); renderAll();
       showToast('已使用 1 張補簽卡，連續紀錄已救回 🎟️✨');
     };
 
-    // 時間膠囊
     document.getElementById('sealCapsuleBtn').onclick = () => {
       const text = document.getElementById('capsuleInput').value.trim();
       if (!text) { showToast('請先寫下一句對未來自己的期許喔！'); return; }
-      const mKey = formatMonthKey(state.viewYear, state.viewMonth);
-      state.capsules[mKey] = { text, sealed: true, opened: false };
-      playEnvelopeSound();
-      saveData();
-      renderTimeCapsule();
+      state.capsules[formatMonthKey(state.viewYear, state.viewMonth)] = { text, sealed: true, opened: false };
+      playEnvelopeSound(); saveData(); renderTimeCapsule();
       showToast('已火漆封存！期待拆開的那一天 💌');
     };
-
     document.getElementById('openCapsuleBtn').onclick = () => {
       const mKey = formatMonthKey(state.viewYear, state.viewMonth);
       if (state.capsules[mKey]) {
-        state.capsules[mKey].opened = true;
-        playEnvelopeSound();
-        saveData();
-        renderTimeCapsule();
+        state.capsules[mKey].opened = true; playEnvelopeSound(); saveData(); renderTimeCapsule();
         showToast('信件已拆開 📬');
       }
     };
 
-    // 習慣新增 / 編輯 / 刪除
     document.getElementById('openAddModalBtn').onclick = openAddHabitModal;
     document.getElementById('emptyAddBtn').onclick = openAddHabitModal;
     document.getElementById('closeHabitModalBtn').onclick = () => habitModal.classList.remove('open');
@@ -3198,14 +2474,15 @@
     document.getElementById('habitForm').onsubmit = e => {
       e.preventDefault();
       const name = habitNameInput.value.trim();
-      if (!name) return;
+      const keywords = habitKeywordsInput.value.trim();
+      if (!name || !keywords) return;
       const goal = Math.max(1, Math.min(31, Number(habitGoalInput.value) || 20));
       if (editingHabitId) {
         const t = state.habits.find(h => h.id === editingHabitId);
-        if (t) { t.name = name; t.color = selectedColorHex; t.goal = goal; t.stamp = selectedStampChar; }
+        if (t) { t.name = name; t.color = selectedColorHex; t.goal = goal; t.stamp = selectedStampChar; t.keywords = keywords; }
         showToast('已更新習慣設定 ✨');
       } else {
-        state.habits.push({ id: 'h_' + Date.now(), name, color: selectedColorHex, goal, stamp: selectedStampChar });
+        state.habits.push({ id: 'h_' + Date.now(), name, color: selectedColorHex, goal, stamp: selectedStampChar, keywords });
         showToast('已新增好習慣 🌱');
       }
       saveData(); habitModal.classList.remove('open'); renderAll();
@@ -3222,22 +2499,19 @@
       showToast('已刪除該習慣');
     };
 
-    // 獎盃 / 獎勵清單 / 榮譽展示櫃
     document.getElementById('closeTrophyBtn').onclick = () => document.getElementById('trophyModal').classList.remove('open');
-    document.getElementById('trophyGoShowcaseBtn').onclick = () => {
+    document.getElementById('trophyGoRewardsBtn').onclick = () => {
       document.getElementById('trophyModal').classList.remove('open');
-      renderShowcase(); switchShowcaseTab('trophies');
-      document.getElementById('showcaseModal').classList.add('open');
+      renderRewardsList(); document.getElementById('rewardsModal').classList.add('open');
     };
-
-    document.getElementById('openRewardsBtn').onclick = () => { renderRewardsList(); document.getElementById('rewardsModal').classList.add('open'); };
+    document.getElementById('showcaseRewardsBtn').onclick = () => {
+      renderRewardsList(); document.getElementById('rewardsModal').classList.add('open');
+    };
     document.getElementById('closeRewardsBtn').onclick = () => document.getElementById('rewardsModal').classList.remove('open');
     document.getElementById('rewardForm').onsubmit = e => {
       e.preventDefault();
-      const v = document.getElementById('rewardInput').value.trim();
-      if (!v) return;
-      state.rewards.push(v);
-      document.getElementById('rewardInput').value = '';
+      const v = document.getElementById('rewardInput').value.trim(); if (!v) return;
+      state.rewards.push(v); document.getElementById('rewardInput').value = '';
       saveData(); renderRewardsList();
     };
 
@@ -3249,15 +2523,12 @@
     document.getElementById('tabPixelsBtn').onclick = () => switchShowcaseTab('pixels');
     document.getElementById('tabAlbumBtn').onclick = () => switchShowcaseTab('album');
 
-    // 月份切換
     document.getElementById('prevMonthBtn').onclick = () => {
-      state.viewMonth--;
-      if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
+      state.viewMonth--; if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
       renderStats(); renderCalendar(); renderDailyList();
     };
     document.getElementById('nextMonthBtn').onclick = () => {
-      state.viewMonth++;
-      if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
+      state.viewMonth++; if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
       renderStats(); renderCalendar(); renderDailyList();
     };
     document.getElementById('jumpTodayBtn').onclick = () => {
@@ -3265,7 +2536,6 @@
       renderAll();
     };
 
-    // 小日記自動存檔
     document.getElementById('dailyNoteInput').oninput = e => {
       const text = e.target.value;
       clearTimeout(noteSaveTimeout);
@@ -3276,7 +2546,6 @@
       }, 350);
     };
 
-    // 啟動應用程式
     loadData();
     renderAll();
   </script>
