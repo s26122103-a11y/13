@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>習慣打卡養成月曆 Pro — 奇幻花園版</title>
+  <title>習慣打卡養成月曆 Pro — 奇幻花園相機版</title>
   <style>
     /* ==============================
        三款主題 CSS 變數系統
@@ -35,7 +35,7 @@
       --garden-rain: linear-gradient(180deg, #DDE3E8 0%, #E7ECEF 62%, #D7DFD7 100%);
       --shadow: 0 10px 30px rgba(70, 65, 60, 0.055);
       --shadow-sm: 0 4px 12px rgba(70, 65, 60, 0.04);
-      --modal-bg: rgba(70, 65, 60, 0.42);
+      --modal-bg: rgba(70, 65, 60, 0.48);
       --btn-on-primary: #FFFFFF;
     }
 
@@ -66,7 +66,7 @@
       --garden-rain: linear-gradient(180deg, #1E2530 0%, #242B36 62%, #222B28 100%);
       --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
       --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.25);
-      --modal-bg: rgba(8, 10, 14, 0.68);
+      --modal-bg: rgba(8, 10, 14, 0.72);
       --btn-on-primary: #10151C;
     }
 
@@ -97,7 +97,7 @@
       --garden-rain: linear-gradient(180deg, #EAE3EA 0%, #F0EAEF 62%, #E5DDE2 100%);
       --shadow: 0 10px 30px rgba(217, 122, 150, 0.08);
       --shadow-sm: 0 4px 12px rgba(217, 122, 150, 0.06);
-      --modal-bg: rgba(74, 53, 60, 0.42);
+      --modal-bg: rgba(74, 53, 60, 0.45);
       --btn-on-primary: #FFFFFF;
     }
 
@@ -467,9 +467,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .badge-card {
-      cursor: pointer;
-    }
+    .badge-card { cursor: pointer; }
     .badge-card.unlocked {
       border-color: var(--accent);
       animation: badgeGlow 2.8s ease-in-out infinite;
@@ -546,9 +544,7 @@
       resize: none;
       outline: none;
     }
-    .capsule-textarea:focus {
-      border-color: var(--primary);
-    }
+    .capsule-textarea:focus { border-color: var(--primary); }
 
     /* ==============================
        主內容兩欄：月曆 + 今日清單
@@ -681,7 +677,7 @@
     }
 
     /* ==============================
-       右側：打卡清單與「實體感蓋章」動畫
+       右側：打卡清單 + 實體印章 + 認證照片縮圖
        ============================== */
     .side-stack {
       display: flex;
@@ -705,7 +701,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
     .habit-item-left {
       display: flex;
@@ -726,6 +722,14 @@
       text-decoration: line-through;
       color: var(--text-muted);
     }
+    .habit-cam-hint {
+      font-size: 11px;
+      color: var(--text-light);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
 
     /* 日系圓形手帳印章 */
     .stamp-slot {
@@ -738,7 +742,8 @@
       justify-content: center;
       flex-shrink: 0;
       background: var(--bg-card);
-      position: relative;
+      font-size: 15px;
+      color: var(--text-light);
       transition: all 0.2s ease;
     }
     .stamp-mark {
@@ -755,7 +760,7 @@
       transform: rotate(-11deg);
       box-shadow: inset 0 0 0 1px currentColor;
       opacity: 0.92;
-      position: relative;
+      flex-shrink: 0;
     }
     .stamp-mark.animate-stamp {
       animation: stampPress 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -767,10 +772,24 @@
       100% { transform: scale(1) rotate(-11deg); opacity: 0.92; }
     }
 
+    /* 認證照片縮圖 */
+    .proof-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid var(--bg-card);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+    .proof-thumb:hover { transform: scale(1.12); }
+
     .habit-actions {
       display: flex;
       align-items: center;
       gap: 4px;
+      flex-shrink: 0;
     }
     .icon-action-btn {
       border: none;
@@ -864,7 +883,7 @@
     .modal-panel {
       width: 100%;
       max-width: 440px;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
       padding: 24px;
       animation: fadeUp 0.28s ease-out forwards;
@@ -882,7 +901,7 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .modal-title { margin: 0; font-size: 19px; font-weight: 700; }
     .form-group { margin-bottom: 16px; }
@@ -939,6 +958,75 @@
       color: var(--primary);
     }
 
+    /* ==============================
+       📷 相機認證彈窗樣式
+       ============================== */
+    .cam-stage {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 20px;
+      background: #1C1B1A;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      border: 2px solid var(--border-strong);
+    }
+    .cam-video, .cam-preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* 取景框四角線 */
+    .viewfinder {
+      position: absolute;
+      inset: 16px;
+      pointer-events: none;
+      border-radius: 12px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+    .viewfinder-corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: #FFFFFF;
+      border-style: solid;
+      border-width: 0;
+    }
+    .vf-tl { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 10px; }
+    .vf-tr { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 10px; }
+    .vf-bl { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 10px; }
+    .vf-br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 10px; }
+
+    .cam-fallback-box {
+      padding: 20px;
+      text-align: center;
+      color: #E2DFDB;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .cam-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cam-btn-row {
+      display: flex;
+      gap: 10px;
+    }
+    .shutter-btn {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
     /* 榮譽展示櫃 Tabs */
     .showcase-head {
       padding: 20px 24px 16px;
@@ -984,11 +1072,52 @@
       animation: badgeGlow 2.8s ease-in-out infinite;
     }
 
-    /* 4. 年度像素畫 (Year in Pixels) */
-    .pixels-wrap {
-      overflow-x: auto;
-      padding-bottom: 8px;
+    /* 📸 拍立得風格打卡相簿 */
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
     }
+    @media (min-width: 640px) {
+      .album-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .polaroid {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 8px 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .polaroid:hover {
+      transform: translateY(-3px) rotate(-0.8deg);
+      box-shadow: var(--shadow);
+    }
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 8px;
+      background: var(--bg-subtle);
+    }
+    .polaroid-caption {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .polaroid-date {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 4. 年度像素畫 (Year in Pixels) */
+    .pixels-wrap { overflow-x: auto; padding-bottom: 8px; }
     .pixels-table {
       border-collapse: separate;
       border-spacing: 3px;
@@ -1108,11 +1237,14 @@
   <!-- Toast 輕提示 -->
   <div id="toastContainer" class="toast-wrap"></div>
 
+  <!-- 隱藏的 Canvas 用來擷取與壓縮照片 -->
+  <canvas id="captureCanvas" class="hidden"></canvas>
+
   <div class="container">
     <!-- 頂部導覽列 -->
     <header class="header">
       <div>
-        <div class="header-badge">🌸 奇幻花園版・純淨微習慣</div>
+        <div class="header-badge">📷 奇幻花園相機版・拍照認證打卡</div>
         <h1 class="header-title">習慣打卡養成月曆 Pro</h1>
       </div>
 
@@ -1163,13 +1295,12 @@
         </div>
       </div>
       <div id="gardenStage" class="garden-stage">
-        <p class="garden-empty-text">每完成一次習慣打卡，花園裡就會長出新的植物或小動物喔 🌱</p>
+        <p class="garden-empty-text">每拍照認證完成一次習慣，花園裡就會長出新的植物或小動物喔 🌱</p>
       </div>
     </section>
 
     <!-- 統計數據列 (4 欄) -->
     <section class="stats-grid">
-      <!-- 目前連續天數 -->
       <div class="card stat-card">
         <div class="stat-row">
           <div>
@@ -1184,7 +1315,6 @@
         </div>
       </div>
 
-      <!-- 補簽卡 -->
       <div class="card stat-card">
         <div class="stat-row">
           <div>
@@ -1199,7 +1329,6 @@
         </div>
       </div>
 
-      <!-- 本月總達成率 -->
       <div class="card stat-card">
         <div class="stat-row" style="margin-bottom: 10px;">
           <div>
@@ -1219,7 +1348,6 @@
         </div>
       </div>
 
-      <!-- 星期幾達成率分析 -->
       <div class="card stat-card">
         <div class="stat-row">
           <div>
@@ -1232,7 +1360,7 @@
       </div>
     </section>
 
-    <!-- 三大特色亮點卡：當月專屬徽章 + 寫給未來自己的信 + 情緒與習慣隱藏關聯 -->
+    <!-- 三大特色亮點卡 -->
     <section class="highlights-grid">
       <!-- 當月專屬徽章 -->
       <div id="monthlyBadgeCard" class="card highlight-card badge-card" role="button" tabindex="0" title="點擊查看年度 12 個月專屬徽章牆">
@@ -1258,7 +1386,7 @@
         </div>
       </div>
 
-      <!-- 2. 「寫給未來自己的信」時間膠囊 -->
+      <!-- 時間膠囊 -->
       <div class="card highlight-card">
         <div style="display:flex; align-items:center; justify-content:space-between;">
           <div>
@@ -1292,7 +1420,7 @@
         </div>
       </div>
 
-      <!-- 3. 情緒與習慣的「隱藏關聯」 -->
+      <!-- 情緒與習慣隱藏關聯 -->
       <div class="card highlight-card">
         <div style="display:flex; align-items:center; justify-content:space-between;">
           <div>
@@ -1309,7 +1437,6 @@
 
     <!-- 主內容區：月曆 + 右側打卡清單 -->
     <main class="main-grid">
-      <!-- 月份熱力圖月曆 -->
       <section class="card calendar-card">
         <div class="cal-header">
           <div style="display:flex; align-items:center; gap:10px;">
@@ -1338,15 +1465,13 @@
         <div id="calendarLegend" class="cal-legend"></div>
       </section>
 
-      <!-- 右側：打卡清單與日記 -->
       <div class="side-stack">
-        <!-- 打卡清單 -->
         <section class="card checklist-card">
           <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:14px;">
             <div>
-              <p style="margin:0 0 2px; font-size:12px; font-weight:600; color:var(--accent-text);">當日蓋章清單</p>
-              <h3 id="selectedDateTitle" style="margin:0; font-size:20px; font-weight:700;">2026 年 12 月 21 日</h3>
-              <p id="selectedDateSubtitle" style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">星期一・點擊右側圓圈蓋下印章</p>
+              <p style="margin:0 0 2px; font-size:12px; font-weight:600; color:var(--accent-text);">當日拍照認證清單</p>
+              <h3 id="selectedDateTitle" style="margin:0; font-size:20px; font-weight:700;">2026 年 12 月 27 日</h3>
+              <p id="selectedDateSubtitle" style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">點擊習慣即可開啟相機拍照打卡 📷</p>
             </div>
             <span id="dailyBadge" class="pill" style="font-size:12px; padding:4px 10px;">0 / 0</span>
           </div>
@@ -1370,14 +1495,13 @@
           <div id="habitListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
 
           <div id="emptyHabitsState" class="hidden" style="text-align:center; padding:28px 16px; border-radius:18px; background:var(--bg-page); border:1px dashed var(--border-strong);">
-            <div style="font-size:36px; margin-bottom:8px;">🌱</div>
+            <div style="font-size:36px; margin-bottom:8px;">📷</div>
             <p style="margin:0; font-size:14px; font-weight:700;">這裡還是乾淨的空白頁</p>
-            <p style="margin:4px 0 14px; font-size:12px; color:var(--text-muted);">建立你的第一個習慣，體驗蓋章打卡與奇幻小花園！</p>
+            <p style="margin:4px 0 14px; font-size:12px; color:var(--text-muted);">建立你的第一個習慣，拍照認證並蓋上專屬印章！</p>
             <button id="emptyAddBtn" type="button" class="btn btn-primary btn-sm">＋ 新增第一個習慣</button>
           </div>
         </section>
 
-        <!-- 每日心情與備註小日記 -->
         <section class="card note-card">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
             <div>
@@ -1394,7 +1518,80 @@
     </main>
   </div>
 
-  <!-- Modal 1: 新增 / 編輯習慣 -->
+  <!-- ==========================================
+       📷 Modal: 相機拍照認證打卡
+       ========================================== -->
+  <div id="cameraModal" class="modal-backdrop">
+    <div class="card modal-panel" style="max-width:480px;">
+      <div class="modal-header">
+        <div>
+          <span class="pill primary" style="margin-bottom:4px;">📷 拍照認證打卡</span>
+          <h3 id="cameraHabitTitle" class="modal-title">喝一杯溫水</h3>
+          <p id="cameraPromptText" style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">請拍下與「喝一杯溫水」相關的照片來完成打卡</p>
+        </div>
+        <button id="closeCameraBtn" type="button" class="btn btn-subtle btn-sm" aria-label="關閉相機">✕</button>
+      </div>
+
+      <!-- 相機預覽區 / 已拍攝照片預覽區 -->
+      <div class="cam-stage">
+        <video id="cameraVideo" class="cam-video hidden" autoplay playsinline muted></video>
+        <img id="cameraPreviewImg" class="cam-preview-img hidden" alt="打卡認證照片預覽">
+        <div id="cameraViewfinder" class="viewfinder hidden">
+          <div class="viewfinder-corner vf-tl"></div>
+          <div class="viewfinder-corner vf-tr"></div>
+          <div class="viewfinder-corner vf-bl"></div>
+          <div class="viewfinder-corner vf-br"></div>
+        </div>
+        <div id="cameraFallback" class="cam-fallback-box">
+          <span style="font-size:36px;">📷</span>
+          <p id="cameraStatusMsg" style="margin:0; font-size:13px; font-weight:600;">正在啟動相機...</p>
+          <p style="margin:0; font-size:11px; opacity:0.8;">若裝置沒有攝影機或瀏覽器封鎖權限，可直接從相簿或檔案選擇照片喔！</p>
+        </div>
+      </div>
+
+      <!-- 隱藏的檔案選擇器 (備援) -->
+      <input id="photoFileInput" type="file" accept="image/*" capture="environment" class="hidden">
+
+      <!-- 操作按鈕 -->
+      <div id="camLiveControls" class="cam-controls">
+        <div class="cam-btn-row">
+          <button id="capturePhotoBtn" type="button" class="btn btn-primary shutter-btn">📷 拍照認證</button>
+        </div>
+        <button id="pickFileBtn" type="button" class="btn btn-subtle" style="width:100%;">📁 從相簿 / 檔案選擇照片</button>
+      </div>
+
+      <div id="camPreviewControls" class="cam-controls hidden">
+        <div class="cam-btn-row">
+          <button id="retakePhotoBtn" type="button" class="btn btn-subtle" style="flex:1;">🔄 重拍</button>
+          <button id="confirmPhotoCheckinBtn" type="button" class="btn btn-primary" style="flex:1.6;">✅ 確認照片並打卡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       🔍 Modal: 照片放大檢視 (Lightbox)
+       ========================================== -->
+  <div id="lightboxModal" class="modal-backdrop">
+    <div class="card modal-panel" style="max-width:500px; text-align:center;">
+      <div class="modal-header" style="text-align:left;">
+        <div>
+          <h3 id="lightboxTitle" class="modal-title">習慣照片</h3>
+          <p id="lightboxDate" style="margin:2px 0 0; font-size:12px; color:var(--text-muted);"></p>
+        </div>
+        <button id="closeLightboxBtn" type="button" class="btn btn-subtle btn-sm">✕</button>
+      </div>
+      <div style="border-radius:16px; overflow:hidden; border:1px solid var(--border); background:var(--bg-subtle); margin-bottom:16px;">
+        <img id="lightboxImg" src="" alt="認證照片" style="width:100%; max-height:360px; object-fit:contain; display:block;">
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button id="lightboxRetakeBtn" type="button" class="btn btn-accent" style="flex:1;">🔄 重新拍照</button>
+        <button id="lightboxRemoveBtn" type="button" class="btn btn-danger" style="flex:1;">🗑️ 移除打卡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: 新增 / 編輯習慣 -->
   <div id="habitModal" class="modal-backdrop">
     <div class="card modal-panel">
       <div class="modal-header">
@@ -1436,12 +1633,12 @@
     </div>
   </div>
 
-  <!-- Modal 2: 刪除確認 -->
+  <!-- Modal: 刪除確認 -->
   <div id="deleteModal" class="modal-backdrop">
     <div class="card modal-panel" style="max-width:360px; text-align:center;">
       <div style="font-size:32px; margin-bottom:8px;">🗑️</div>
       <h3 class="modal-title" style="margin-bottom:6px;">確定要刪除這個習慣嗎？</h3>
-      <p id="deleteHabitNameText" style="margin:0 0 20px; font-size:13px; color:var(--text-muted);">刪除後打卡紀錄也會一併移除。</p>
+      <p id="deleteHabitNameText" style="margin:0 0 20px; font-size:13px; color:var(--text-muted);">刪除後打卡紀錄與認證照片也會一併移除。</p>
       <div style="display:flex; gap:10px;">
         <button id="cancelDeleteBtn" type="button" class="btn btn-subtle" style="flex:1;">先不要</button>
         <button id="confirmDeleteBtn" type="button" class="btn btn-danger" style="flex:1;">確定刪除</button>
@@ -1449,17 +1646,16 @@
     </div>
   </div>
 
-  <!-- Modal 3: 當日全數完成小獎盃 + 隨機幸運籤 -->
+  <!-- Modal: 當日全數完成小獎盃 + 隨機幸運籤 -->
   <div id="trophyModal" class="modal-backdrop">
     <div class="card modal-panel" style="max-width:390px; text-align:center; border-color:var(--accent); overflow:hidden;">
       <div id="confettiContainer" class="confetti-container"></div>
       <div style="position:relative; z-index:2;">
         <div style="width:88px; height:88px; border-radius:50%; background:var(--accent-soft); border:3px solid var(--accent); display:flex; align-items:center; justify-content:center; font-size:44px; margin:0 auto 12px; animation: trophyBounce 0.6s ease forwards;">🏆</div>
         <span class="pill primary" style="margin-bottom:6px;">✨ 今日大滿貫</span>
-        <h3 class="modal-title">太棒了！全數蓋章完成！</h3>
+        <h3 class="modal-title">太棒了！全數拍照認證完成！</h3>
         <p id="trophyDateText" style="margin:6px 0 0; font-size:13px; color:var(--text-muted);"></p>
 
-        <!-- 6. 隨機今日小驚喜 / 幸運籤 -->
         <div class="lucky-slip">
           <p style="margin:0 0 4px; font-size:11px; font-weight:700; color:var(--accent-text);">🥠 今日小驚喜 / 幸運籤</p>
           <p id="luckySlipText" style="margin:0; font-size:14px; font-weight:700;"></p>
@@ -1473,7 +1669,7 @@
     </div>
   </div>
 
-  <!-- Modal 4: 編輯「我的獎勵清單」 -->
+  <!-- Modal: 編輯「我的獎勵清單」 -->
   <div id="rewardsModal" class="modal-backdrop">
     <div class="card modal-panel">
       <div class="modal-header">
@@ -1493,7 +1689,7 @@
     </div>
   </div>
 
-  <!-- Modal 5: 🏆 榮譽展示櫃 (含每日獎盃、12個月徽章、4.年度像素畫) -->
+  <!-- Modal: 🏆 榮譽展示櫃 (4 分頁) -->
   <div id="showcaseModal" class="modal-backdrop">
     <div class="card modal-panel wide">
       <div class="showcase-head">
@@ -1506,9 +1702,10 @@
         </div>
 
         <div class="showcase-tabs">
-          <button id="tabTrophiesBtn" type="button" class="btn btn-primary btn-sm">🏆 每日全數完成獎盃</button>
-          <button id="tabBadgesBtn" type="button" class="btn btn-subtle btn-sm">🎖️ 年度 12 個月徽章牆</button>
+          <button id="tabTrophiesBtn" type="button" class="btn btn-primary btn-sm">🏆 每日獎盃</button>
+          <button id="tabBadgesBtn" type="button" class="btn btn-subtle btn-sm">🎖️ 12 個月專屬徽章牆</button>
           <button id="tabPixelsBtn" type="button" class="btn btn-subtle btn-sm">🎨 年度像素畫</button>
+          <button id="tabAlbumBtn" type="button" class="btn btn-subtle btn-sm">📸 打卡相簿</button>
         </div>
       </div>
 
@@ -1519,7 +1716,7 @@
           <div id="showcaseTrophiesEmpty" style="text-align:center; padding:36px 16px; color:var(--text-muted);">
             <div style="font-size:38px; opacity:0.6; margin-bottom:8px;">🏆</div>
             <p style="margin:0; font-size:14px; font-weight:700; color:var(--text-main);">尚未獲得每日獎盃</p>
-            <p style="margin:4px 0 0; font-size:12px;">完成當天所有習慣蓋章，就會獲得你的第一座獎盃！</p>
+            <p style="margin:4px 0 0; font-size:12px;">完成當天所有習慣拍照認證，就會獲得你的第一座獎盃！</p>
           </div>
         </div>
 
@@ -1528,7 +1725,7 @@
           <div id="showcaseBadgesGrid" class="badges-grid"></div>
         </div>
 
-        <!-- Tab 3: 年度像素畫 (Year in Pixels) -->
+        <!-- Tab 3: 年度像素畫 -->
         <div id="panelPixels" class="hidden">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
             <p style="margin:0; font-size:13px; font-weight:700;"><span id="pixelsYearLabel">2026</span> 年度像素畫（滑鼠移到格子可查看詳情）</p>
@@ -1544,6 +1741,16 @@
             <table id="pixelsTable" class="pixels-table"></table>
           </div>
         </div>
+
+        <!-- Tab 4: 📸 打卡相簿 (拍立得風格) -->
+        <div id="panelAlbum" class="hidden">
+          <div id="albumGrid" class="album-grid"></div>
+          <div id="albumEmpty" style="text-align:center; padding:36px 16px; color:var(--text-muted);">
+            <div style="font-size:38px; opacity:0.6; margin-bottom:8px;">📸</div>
+            <p style="margin:0; font-size:14px; font-weight:700; color:var(--text-main);">打卡相簿目前還是空的</p>
+            <p style="margin:4px 0 0; font-size:12px;">每完成一次拍照認證打卡，照片就會以拍立得風格收藏在這裡！</p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1552,7 +1759,7 @@
     // ==============================
     // 常數設定與 localStorage 鍵名
     // ==============================
-    const STORAGE_KEY = 'habit_tracker_garden_v2';
+    const STORAGE_KEY = 'habit_tracker_garden_cam_v1';
 
     const DEFAULT_HABITS = [
       { id: 'h_default_1', name: '💧 喝一杯溫水',           color: '#84A0B5', goal: 25, stamp: '済' },
@@ -1589,7 +1796,7 @@
       '今天的你已經很棒了，記得給自己一個溫柔的擁抱！',
       '微小的累積，正在悄悄把你帶往更好的地方。',
       '好習慣不是壓力，而是每天送給自己的小禮物。',
-      '能堅持完成今天的清單，本身就是非常了不起的事！',
+      '能堅持拍照完成今天的清單，本身就是非常了不起的事！',
       '允許自己慢慢來，只要還在往前走就很好。',
       '你今天閃閃發光的樣子，連小花園都感受到了 ✨',
     ];
@@ -1629,10 +1836,11 @@
     let state = {
       habits: [],
       records: {},      // { 'YYYY-MM-DD': ['habitId'] }
+      photos: {},       // { 'YYYY-MM-DD': { 'habitId': 'data:image/jpeg;base64,...' } }
       notes: {},        // { 'YYYY-MM-DD': { mood: 'happy', text: '' } }
       frozenDates: [],  // ['YYYY-MM-DD']
       capsules: {},     // { 'YYYY-MM': { text: '...', sealed: true, opened: false } }
-      rewards: [],      // ['喝一杯手搖飲', ...]
+      rewards: [],
       theme: 'cream',
       soundEnabled: true,
       viewYear: today.getFullYear(),
@@ -1647,6 +1855,13 @@
     let habitIdToDelete = null;
     let noteSaveTimeout = null;
 
+    // 相機與燈箱狀態
+    let activeCameraStream = null;
+    let cameraTargetHabitId = null;
+    let cameraTargetDateKey = null;
+    let capturedPhotoDataUrl = null;
+    let lightboxTarget = { dateKey: null, habitId: null };
+
     // ==============================
     // Web Audio API 微音效合成
     // ==============================
@@ -1658,6 +1873,27 @@
       }
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
+    }
+
+    function playShutterSound() {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const bufferSize = ctx.sampleRate * 0.06;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.015));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.32, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
+      noise.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
     }
 
     function playStampSound() {
@@ -1763,7 +1999,7 @@
         el.style.opacity = '0';
         el.style.transition = 'opacity 0.3s ease';
         setTimeout(() => el.remove(), 300);
-      }, 2200);
+      }, 2400);
     }
 
     // ==============================
@@ -1776,6 +2012,7 @@
           const p = JSON.parse(raw);
           state.habits = Array.isArray(p.habits) ? p.habits : [];
           state.records = p.records || {};
+          state.photos = p.photos || {};
           state.notes = p.notes || {};
           state.frozenDates = Array.isArray(p.frozenDates) ? p.frozenDates : [];
           state.capsules = p.capsules || {};
@@ -1783,7 +2020,6 @@
           state.theme = ['cream', 'dark', 'sakura'].includes(p.theme) ? p.theme : 'cream';
           state.soundEnabled = typeof p.soundEnabled === 'boolean' ? p.soundEnabled : true;
         } else {
-          // 首次開啟：不建立任何假的過去打卡紀錄，但內建 5 個最簡單的微習慣
           state.habits = DEFAULT_HABITS.map(h => ({ ...h }));
           saveData();
         }
@@ -1800,6 +2036,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           habits: state.habits,
           records: state.records,
+          photos: state.photos,
           notes: state.notes,
           frozenDates: state.frozenDates,
           capsules: state.capsules,
@@ -1808,6 +2045,7 @@
           soundEnabled: state.soundEnabled,
         }));
       } catch (e) {
+        showToast('⚠️ 瀏覽器儲存空間已滿，建議刪除部分舊照片');
         console.warn('無法寫入 localStorage', e);
       }
     }
@@ -1819,6 +2057,133 @@
         btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === t);
       });
       if (shouldSave) saveData();
+    }
+
+    // ==============================
+    // 📷 相機控制與照片壓縮
+    // ==============================
+    function stopCameraStream() {
+      if (activeCameraStream) {
+        activeCameraStream.getTracks().forEach(track => track.stop());
+        activeCameraStream = null;
+      }
+      const video = document.getElementById('cameraVideo');
+      video.srcObject = null;
+    }
+
+    function compressImageSource(source, sourceWidth, sourceHeight) {
+      const canvas = document.getElementById('captureCanvas');
+      const maxWidth = 400;
+      const scale = sourceWidth > maxWidth ? maxWidth / sourceWidth : 1;
+      const targetW = Math.round(sourceWidth * scale);
+      const targetH = Math.round(sourceHeight * scale);
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(source, 0, 0, targetW, targetH);
+      return canvas.toDataURL('image/jpeg', 0.65);
+    }
+
+    function showCapturedPreview(dataUrl) {
+      capturedPhotoDataUrl = dataUrl;
+      stopCameraStream();
+      document.getElementById('cameraVideo').classList.add('hidden');
+      document.getElementById('cameraViewfinder').classList.add('hidden');
+      document.getElementById('cameraFallback').classList.add('hidden');
+
+      const previewImg = document.getElementById('cameraPreviewImg');
+      previewImg.src = dataUrl;
+      previewImg.classList.remove('hidden');
+
+      document.getElementById('camLiveControls').classList.add('hidden');
+      document.getElementById('camPreviewControls').classList.remove('hidden');
+    }
+
+    async function startLiveCamera() {
+      const video = document.getElementById('cameraVideo');
+      const previewImg = document.getElementById('cameraPreviewImg');
+      const vf = document.getElementById('cameraViewfinder');
+      const fallback = document.getElementById('cameraFallback');
+      const statusMsg = document.getElementById('cameraStatusMsg');
+      const captureBtn = document.getElementById('capturePhotoBtn');
+
+      capturedPhotoDataUrl = null;
+      previewImg.classList.add('hidden');
+      document.getElementById('camLiveControls').classList.remove('hidden');
+      document.getElementById('camPreviewControls').classList.add('hidden');
+
+      stopCameraStream();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        video.classList.add('hidden');
+        vf.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        statusMsg.textContent = '目前瀏覽器不支援即時相機預覽';
+        captureBtn.disabled = true;
+        captureBtn.style.opacity = '0.5';
+        return;
+      }
+
+      fallback.classList.remove('hidden');
+      statusMsg.textContent = '正在啟動相機...';
+      video.classList.add('hidden');
+      vf.classList.add('hidden');
+      captureBtn.disabled = true;
+      captureBtn.style.opacity = '0.5';
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+          audio: false,
+        });
+        activeCameraStream = stream;
+        video.srcObject = stream;
+        video.classList.remove('hidden');
+        vf.classList.remove('hidden');
+        fallback.classList.add('hidden');
+        captureBtn.disabled = false;
+        captureBtn.style.opacity = '1';
+      } catch (err) {
+        video.classList.add('hidden');
+        vf.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        statusMsg.textContent = '無法存取相機（權限被拒或無攝影機）';
+        captureBtn.disabled = true;
+        captureBtn.style.opacity = '0.5';
+      }
+    }
+
+    function openCameraModal(habit, dateKey) {
+      cameraTargetHabitId = habit.id;
+      cameraTargetDateKey = dateKey;
+      document.getElementById('cameraHabitTitle').textContent = habit.name;
+      document.getElementById('cameraPromptText').textContent = `請拍下與「${habit.name}」相關的照片來完成打卡`;
+      document.getElementById('cameraModal').classList.add('open');
+      startLiveCamera();
+    }
+
+    function closeCameraModal() {
+      stopCameraStream();
+      document.getElementById('cameraModal').classList.remove('open');
+      cameraTargetHabitId = null;
+      cameraTargetDateKey = null;
+      capturedPhotoDataUrl = null;
+    }
+
+    function openLightbox(dateKey, habitId) {
+      const habit = state.habits.find(h => h.id === habitId);
+      const photoUrl = state.photos[dateKey]?.[habitId];
+      if (!photoUrl) return;
+      lightboxTarget = { dateKey, habitId };
+      document.getElementById('lightboxTitle').textContent = habit ? habit.name : '打卡認證照片';
+      const d = parseDateKey(dateKey);
+      document.getElementById('lightboxDate').textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日・${WEEKDAY_NAMES[d.getDay()]}`;
+      document.getElementById('lightboxImg').src = photoUrl;
+      document.getElementById('lightboxModal').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.remove('open');
     }
 
     // ==============================
@@ -1934,7 +2299,7 @@
     }
 
     // ==============================
-    // 畫面渲染：1. 奇幻小花園
+    // 畫面渲染：奇幻小花園
     // ==============================
     function renderGarden() {
       const totalCheckins = getTotalCheckinsCount();
@@ -1944,9 +2309,7 @@
       const statusPill = document.getElementById('gardenStatusPill');
       const stage = document.getElementById('gardenStage');
       const rescueBtn = document.getElementById('gardenRescueBtn');
-      const countText = document.getElementById('gardenCountText');
-
-      countText.textContent = `已成長 ${totalCheckins} 件生態`;
+      document.getElementById('gardenCountText').textContent = `已成長 ${totalCheckins} 件生態`;
 
       if (weather.rainy) {
         card.classList.add('rainy');
@@ -1976,7 +2339,7 @@
 
       stage.innerHTML = '';
       if (totalCheckins === 0) {
-        stage.innerHTML = `<p class="garden-empty-text">每完成一次習慣打卡，花園裡就會長出新的植物或小動物喔 🌱</p>`;
+        stage.innerHTML = `<p class="garden-empty-text">每拍照認證完成一次習慣，花園裡就會長出新的植物或小動物喔 🌱</p>`;
       } else {
         const displayCount = Math.min(totalCheckins, 24);
         for (let i = 0; i < displayCount; i++) {
@@ -2084,7 +2447,6 @@
       }
     }
 
-    // 2. 時間膠囊渲染
     function renderTimeCapsule() {
       const mKey = formatMonthKey(state.viewYear, state.viewMonth);
       document.getElementById('capsuleMonthLabel').textContent = `${state.viewYear} 年 ${state.viewMonth + 1} 月`;
@@ -2124,7 +2486,6 @@
       }
     }
 
-    // 3. 情緒與習慣隱藏關聯分析
     function renderMoodInsight() {
       const box = document.getElementById('moodInsightBox');
       if (state.habits.length === 0) {
@@ -2266,7 +2627,7 @@
     function renderDailyList(animatedHabitId = null) {
       const dObj = parseDateKey(state.selectedDate);
       document.getElementById('selectedDateTitle').textContent = `${dObj.getFullYear()} 年 ${dObj.getMonth() + 1} 月 ${dObj.getDate()} 日`;
-      document.getElementById('selectedDateSubtitle').textContent = `${WEEKDAY_NAMES[dObj.getDay()]}・點擊左側圓圈蓋下印章`;
+      document.getElementById('selectedDateSubtitle').textContent = `${WEEKDAY_NAMES[dObj.getDay()]}・點擊習慣即可開啟相機拍照打卡 📷`;
 
       const container = document.getElementById('habitListContainer');
       const empty = document.getElementById('emptyHabitsState');
@@ -2287,12 +2648,14 @@
 
       empty.classList.add('hidden');
       const dayRecords = state.records[state.selectedDate] || [];
+      const dayPhotos = state.photos[state.selectedDate] || {};
       const isFrozen = state.frozenDates.includes(state.selectedDate);
       const freezeInfo = calculateFreezeCards();
       let doneToday = 0;
 
       state.habits.forEach(habit => {
         const isDone = dayRecords.includes(habit.id);
+        const photoUrl = dayPhotos[habit.id];
         if (isDone) doneToday++;
         const monthDone = getValidCompletedCountForHabitInMonth(habit.id, state.viewYear, state.viewMonth);
         const goal = Number(habit.goal) || getDaysInMonth(state.viewYear, state.viewMonth);
@@ -2308,7 +2671,11 @@
         const stampChar = habit.stamp || '済';
         const stampHtml = isDone
           ? `<div class="stamp-mark ${animatedHabitId === habit.id ? 'animate-stamp' : ''}" style="color:${habit.color};">${stampChar}</div>`
-          : `<div class="stamp-slot"></div>`;
+          : `<div class="stamp-slot">📷</div>`;
+
+        const thumbHtml = (isDone && photoUrl)
+          ? `<img src="${photoUrl}" class="proof-thumb" alt="打卡認證照片" title="點擊放大檢視照片">`
+          : '';
 
         item.innerHTML = `
           <div class="habit-item-top">
@@ -2316,9 +2683,11 @@
               ${stampHtml}
               <div style="min-width:0; flex:1;">
                 <p class="habit-name ${isDone ? 'done' : ''}">${habit.name}</p>
+                ${!isDone ? '<span class="habit-cam-hint">點擊拍照認證</span>' : ''}
               </div>
             </div>
             <div class="habit-actions">
+              ${thumbHtml}
               <button type="button" class="icon-action-btn edit-btn" title="編輯">✎</button>
               <button type="button" class="icon-action-btn del del-btn" title="刪除">✕</button>
             </div>
@@ -2334,7 +2703,25 @@
           </div>
         `;
 
-        item.onclick = () => toggleHabitRecord(habit.id);
+        // 點擊卡片：未完成則開啟相機彈窗；已完成則放大照片或重拍
+        item.onclick = () => {
+          if (!isDone) {
+            openCameraModal(habit, state.selectedDate);
+          } else if (photoUrl) {
+            openLightbox(state.selectedDate, habit.id);
+          } else {
+            openCameraModal(habit, state.selectedDate);
+          }
+        };
+
+        const thumbEl = item.querySelector('.proof-thumb');
+        if (thumbEl) {
+          thumbEl.onclick = (e) => {
+            e.stopPropagation();
+            openLightbox(state.selectedDate, habit.id);
+          };
+        }
+
         item.querySelector('.edit-btn').onclick = (e) => { e.stopPropagation(); openEditHabitModal(habit); };
         item.querySelector('.del-btn').onclick = (e) => { e.stopPropagation(); openDeleteModal(habit); };
         container.appendChild(item);
@@ -2361,29 +2748,31 @@
       }
     }
 
-    function toggleHabitRecord(habitId) {
-      if (!state.records[state.selectedDate]) state.records[state.selectedDate] = [];
-      const list = state.records[state.selectedDate];
+    function completeHabitWithPhoto(dateKey, habitId, photoDataUrl) {
+      if (!state.records[dateKey]) state.records[dateKey] = [];
+      const list = state.records[dateKey];
       const wasAllDone = state.habits.length > 0 && state.habits.every(h => list.includes(h.id));
-      const idx = list.indexOf(habitId);
 
-      if (idx === -1) {
+      if (!list.includes(habitId)) {
         list.push(habitId);
-        playStampSound();
-      } else {
-        list.splice(idx, 1);
       }
 
+      if (!state.photos[dateKey]) state.photos[dateKey] = {};
+      state.photos[dateKey][habitId] = photoDataUrl;
+
+      playStampSound();
       saveData();
       renderGarden();
       renderStats();
       renderCalendar();
       renderDailyList(habitId);
 
-      const isNowAllDone = state.habits.length > 0 && state.habits.every(h => (state.records[state.selectedDate] || []).includes(h.id));
+      const isNowAllDone = state.habits.length > 0 && state.habits.every(h => (state.records[dateKey] || []).includes(h.id));
       if (!wasAllDone && isNowAllDone) {
-        playTrophySound();
-        openTrophyModal(state.selectedDate);
+        setTimeout(() => {
+          playTrophySound();
+          openTrophyModal(dateKey);
+        }, 320);
       }
     }
 
@@ -2419,7 +2808,7 @@
     }
 
     // ==============================
-    // Modals: 新增/編輯習慣、刪除、獎盃+幸運籤、獎勵清單、榮譽展示櫃
+    // Modals: 新增/編輯習慣、刪除、獎盃、獎勵清單、榮譽展示櫃
     // ==============================
     const habitModal = document.getElementById('habitModal');
     const habitNameInput = document.getElementById('habitNameInput');
@@ -2487,7 +2876,7 @@
 
     function openDeleteModal(h) {
       habitIdToDelete = h.id;
-      document.getElementById('deleteHabitNameText').textContent = `確定要刪除「${h.name}」嗎？它的打卡紀錄也會一併移除喔。`;
+      document.getElementById('deleteHabitNameText').textContent = `確定要刪除「${h.name}」嗎？它的打卡紀錄與認證照片也會一併移除喔。`;
       document.getElementById('deleteModal').classList.add('open');
     }
 
@@ -2507,7 +2896,7 @@
 
     function openTrophyModal(dateKey) {
       const d = parseDateKey(dateKey);
-      document.getElementById('trophyDateText').textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日的所有習慣都完成囉！`;
+      document.getElementById('trophyDateText').textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日的所有習慣都拍照完成囉！`;
       const pool = state.rewards.length > 0 ? state.rewards : DEFAULT_QUOTES;
       const pick = pool[Math.floor(Math.random() * pool.length)];
       document.getElementById('luckySlipText').textContent = state.rewards.length > 0 ? `🎁 專屬獎勵：${pick}` : pick;
@@ -2540,6 +2929,7 @@
         trophies: [document.getElementById('tabTrophiesBtn'), document.getElementById('panelTrophies')],
         badges:   [document.getElementById('tabBadgesBtn'),   document.getElementById('panelBadges')],
         pixels:   [document.getElementById('tabPixelsBtn'),   document.getElementById('panelPixels')],
+        album:    [document.getElementById('tabAlbumBtn'),    document.getElementById('panelAlbum')],
       };
       Object.keys(tabs).forEach(k => {
         const [btn, panel] = tabs[k];
@@ -2593,7 +2983,7 @@
         bGrid.appendChild(tile);
       });
 
-      // Tab 3: 年度像素畫 (Year in Pixels)
+      // Tab 3: 年度像素畫
       document.getElementById('pixelsYearLabel').textContent = state.viewYear;
       const table = document.getElementById('pixelsTable');
       table.innerHTML = '';
@@ -2632,6 +3022,37 @@
         }
         table.appendChild(tr);
       }
+
+      // Tab 4: 📸 打卡相簿 (拍立得風格)
+      const albumGrid = document.getElementById('albumGrid');
+      const albumEmpty = document.getElementById('albumEmpty');
+      albumGrid.innerHTML = '';
+
+      const entries = [];
+      Object.keys(state.photos).sort().reverse().forEach(dateKey => {
+        const map = state.photos[dateKey] || {};
+        Object.keys(map).forEach(habitId => {
+          const h = state.habits.find(item => item.id === habitId);
+          entries.push({ dateKey, habitId, habitName: h ? h.name : '已刪除習慣', url: map[habitId] });
+        });
+      });
+
+      if (entries.length === 0) {
+        albumEmpty.classList.remove('hidden');
+      } else {
+        albumEmpty.classList.add('hidden');
+        entries.forEach(entry => {
+          const p = document.createElement('div');
+          p.className = 'polaroid';
+          p.innerHTML = `
+            <img src="${entry.url}" alt="${entry.habitName}">
+            <div class="polaroid-caption">${entry.habitName}</div>
+            <div class="polaroid-date">${entry.dateKey}</div>
+          `;
+          p.onclick = () => openLightbox(entry.dateKey, entry.habitId);
+          albumGrid.appendChild(p);
+        });
+      }
     }
 
     function renderAll() {
@@ -2658,6 +3079,82 @@
       showToast(state.soundEnabled ? '已開啟微音效回饋 🔊' : '已切換為靜音模式 🔇');
     };
 
+    // 相機彈窗事件
+    document.getElementById('closeCameraBtn').onclick = closeCameraModal;
+    document.getElementById('cameraModal').onclick = e => { if (e.target.id === 'cameraModal') closeCameraModal(); };
+
+    document.getElementById('capturePhotoBtn').onclick = () => {
+      const video = document.getElementById('cameraVideo');
+      if (!activeCameraStream || !video.videoWidth) return;
+      playShutterSound();
+      const dataUrl = compressImageSource(video, video.videoWidth, video.videoHeight);
+      showCapturedPreview(dataUrl);
+    };
+
+    document.getElementById('pickFileBtn').onclick = () => {
+      document.getElementById('photoFileInput').click();
+    };
+
+    document.getElementById('photoFileInput').onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          playShutterSound();
+          const dataUrl = compressImageSource(img, img.width, img.height);
+          showCapturedPreview(dataUrl);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    };
+
+    document.getElementById('retakePhotoBtn').onclick = () => {
+      startLiveCamera();
+    };
+
+    document.getElementById('confirmPhotoCheckinBtn').onclick = () => {
+      if (!capturedPhotoDataUrl || !cameraTargetHabitId || !cameraTargetDateKey) return;
+      const dateKey = cameraTargetDateKey;
+      const habitId = cameraTargetHabitId;
+      const photoUrl = capturedPhotoDataUrl;
+      closeCameraModal();
+      completeHabitWithPhoto(dateKey, habitId, photoUrl);
+      showToast('拍照認證成功！已蓋下專屬印章 📷✨');
+    };
+
+    // 燈箱事件
+    document.getElementById('closeLightboxBtn').onclick = closeLightbox;
+    document.getElementById('lightboxModal').onclick = e => { if (e.target.id === 'lightboxModal') closeLightbox(); };
+
+    document.getElementById('lightboxRetakeBtn').onclick = () => {
+      const habit = state.habits.find(h => h.id === lightboxTarget.habitId);
+      const dKey = lightboxTarget.dateKey;
+      closeLightbox();
+      if (habit) openCameraModal(habit, dKey);
+    };
+
+    document.getElementById('lightboxRemoveBtn').onclick = () => {
+      const { dateKey, habitId } = lightboxTarget;
+      if (state.records[dateKey]) {
+        state.records[dateKey] = state.records[dateKey].filter(id => id !== habitId);
+      }
+      if (state.photos[dateKey] && state.photos[dateKey][habitId]) {
+        delete state.photos[dateKey][habitId];
+      }
+      saveData();
+      closeLightbox();
+      renderAll();
+      if (document.getElementById('showcaseModal').classList.contains('open')) {
+        renderShowcase();
+      }
+      showToast('已移除該次打卡紀錄與照片');
+    };
+
+    // 補簽卡
     document.getElementById('useFreezeCardBtn').onclick = () => {
       const f = calculateFreezeCards();
       if (f.available <= 0 || state.frozenDates.includes(state.selectedDate)) return;
@@ -2719,6 +3216,7 @@
       if (!habitIdToDelete) return;
       state.habits = state.habits.filter(h => h.id !== habitIdToDelete);
       Object.keys(state.records).forEach(k => { state.records[k] = state.records[k].filter(id => id !== habitIdToDelete); });
+      Object.keys(state.photos).forEach(k => { if (state.photos[k]) delete state.photos[k][habitIdToDelete]; });
       if (state.filterHabitId === habitIdToDelete) state.filterHabitId = 'all';
       saveData(); document.getElementById('deleteModal').classList.remove('open'); renderAll();
       showToast('已刪除該習慣');
@@ -2749,6 +3247,7 @@
     document.getElementById('tabTrophiesBtn').onclick = () => switchShowcaseTab('trophies');
     document.getElementById('tabBadgesBtn').onclick = () => switchShowcaseTab('badges');
     document.getElementById('tabPixelsBtn').onclick = () => switchShowcaseTab('pixels');
+    document.getElementById('tabAlbumBtn').onclick = () => switchShowcaseTab('album');
 
     // 月份切換
     document.getElementById('prevMonthBtn').onclick = () => {
