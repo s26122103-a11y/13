@@ -198,10 +198,7 @@
       transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
     }
     .btn:active:not(:disabled) { transform: scale(0.96); }
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary {
       background: var(--primary);
       color: var(--btn-on-primary);
@@ -222,21 +219,9 @@
       background: var(--bg-hover);
       color: var(--text-main);
     }
-    .btn-danger {
-      background: var(--danger);
-      color: #FFFFFF;
-    }
-    .btn-icon {
-      width: 40px;
-      height: 40px;
-      padding: 0;
-      border-radius: 14px;
-    }
-    .btn-sm {
-      padding: 6px 12px;
-      font-size: 12px;
-      border-radius: 12px;
-    }
+    .btn-danger { background: var(--danger); color: #FFFFFF; }
+    .btn-icon { width: 40px; height: 40px; padding: 0; border-radius: 14px; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 12px; }
 
     .theme-group {
       display: inline-flex;
@@ -278,7 +263,113 @@
     }
 
     /* ==============================
-       1. 養成系「奇幻小花園」
+       專屬貓咪小管家對話框
+       ============================== */
+    .butler-card {
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 22px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.25s ease;
+    }
+    .butler-card.minimized {
+      padding: 8px 14px;
+      display: inline-flex;
+      width: auto;
+    }
+    .butler-avatar-wrap {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+    .butler-avatar-wrap:hover { transform: scale(1.06); }
+    .butler-avatar-wrap.bounce {
+      animation: butlerBounce 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .butler-avatar-wrap.spin {
+      animation: butlerSpin 0.65s ease-in-out;
+    }
+    @keyframes butlerBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-10px) scale(1.12); }
+      70% { transform: translateY(2px) scale(0.95); }
+    }
+    @keyframes butlerSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.15); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .butler-mood-badge {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      font-size: 15px;
+      line-height: 1;
+      background: var(--bg-card);
+      border-radius: 50%;
+      padding: 2px;
+      box-shadow: var(--shadow-sm);
+    }
+    .butler-heart {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      font-size: 14px;
+      pointer-events: none;
+      animation: heartFloat 0.9s ease-out forwards;
+    }
+    @keyframes heartFloat {
+      0% { transform: translate(-50%, 0) scale(0.6); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx, 0px)), -36px) scale(1.2); opacity: 0; }
+    }
+    .butler-body { flex: 1; min-width: 0; }
+    .butler-name-row { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .butler-name { font-size: 12px; font-weight: 700; color: var(--accent-text); }
+    .butler-bubble {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      border-top-left-radius: 4px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+    .butler-toggle-btn {
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .butler-toggle-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+
+    /* ==============================
+       奇幻小花園生態系
        ============================== */
     .garden-card {
       padding: 18px 20px;
@@ -301,11 +392,7 @@
       position: relative;
       z-index: 2;
     }
-    .garden-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .garden-title-row { display: flex; align-items: center; gap: 8px; }
     .garden-title { margin: 0; font-size: 16px; font-weight: 700; }
     .garden-status-pill {
       font-size: 11px;
@@ -564,7 +651,7 @@
     .stamp-choice-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
 
     /* ==============================
-       📷 AI 拍照認證彈窗樣式
+       AI 拍照認證彈窗樣式
        ============================== */
     .cam-stage {
       width: 100%; aspect-ratio: 4 / 3; border-radius: 20px; background: #1C1B1A;
@@ -583,7 +670,6 @@
     .vf-br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 10px; }
     .cam-fallback-box { padding: 20px; text-align: center; color: #E2DFDB; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
-    /* AI 辨識結果狀態卡 */
     .ai-result-box {
       padding: 12px 14px;
       border-radius: 16px;
@@ -665,7 +751,7 @@
   <canvas id="captureCanvas" class="hidden"></canvas>
 
   <div class="container">
-    <!-- 頂部導覽列（僅保留主題切換、音效、榮譽展示櫃、新增習慣） -->
+    <!-- 頂部導覽列 -->
     <header class="header">
       <div>
         <div class="header-badge">🤖 AI 圖像驗證・不是相關照片不能打卡</div>
@@ -694,6 +780,22 @@
         </button>
       </div>
     </header>
+
+    <!-- 專屬貓咪小管家對話框 -->
+    <section id="butlerCard" class="butler-card" aria-label="專屬貓咪小管家">
+      <div id="butlerAvatar" class="butler-avatar-wrap" role="button" tabindex="0" title="點我互動！">
+        <span>🐱</span>
+        <span id="butlerMoodBadge" class="butler-mood-badge">✨</span>
+      </div>
+      <div id="butlerBody" class="butler-body">
+        <div class="butler-name-row">
+          <span class="butler-name">花園小管家・喵喵</span>
+          <span style="font-size:10px; color:var(--text-light);">（點擊頭像可互動）</span>
+        </div>
+        <div id="butlerMessage" class="butler-bubble">喵嗚～歡迎回來！今天也要一起拍照認證、照顧奇幻小花園嗎？</div>
+      </div>
+      <button id="butlerToggleBtn" type="button" class="butler-toggle-btn" title="縮小 / 展開小管家">−</button>
+    </section>
 
     <!-- 奇幻小花園 -->
     <section id="gardenCard" class="card garden-card">
@@ -882,7 +984,7 @@
           <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:14px;">
             <div>
               <p style="margin:0 0 2px; font-size:12px; font-weight:600; color:var(--accent-text);">當日 AI 認證打卡清單</p>
-              <h3 id="selectedDateTitle" style="margin:0; font-size:20px; font-weight:700;">2026 年 12 月 27 日</h3>
+              <h3 id="selectedDateTitle" style="margin:0; font-size:20px; font-weight:700;">2026 年 12 月 28 日</h3>
               <p id="selectedDateSubtitle" style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">點擊習慣開啟相機，拍相關照片通過 AI 驗證才能打卡 🤖</p>
             </div>
             <span id="dailyBadge" class="pill" style="font-size:12px; padding:4px 10px;">0 / 0</span>
@@ -930,9 +1032,7 @@
     </main>
   </div>
 
-  <!-- ==========================================
-       📷 Modal: AI 拍照認證打卡
-       ========================================== -->
+  <!-- AI 拍照認證打卡 Modal -->
   <div id="cameraModal" class="modal-backdrop">
     <div class="card modal-panel" style="max-width:480px;">
       <div class="modal-header">
@@ -960,9 +1060,7 @@
         </div>
       </div>
 
-      <!-- AI 辨識結果面板 -->
       <div id="aiResultBox" class="ai-result-box hidden"></div>
-
       <input id="photoFileInput" type="file" accept="image/*" capture="environment" class="hidden">
 
       <div id="camLiveControls" class="cam-controls">
@@ -1017,17 +1115,17 @@
           <label class="form-label" for="habitPresetSelect">AI 驗證標籤預設組</label>
           <select id="habitPresetSelect" class="form-input">
             <option value="">-- 選擇快速預設組，或於下方自訂 --</option>
-            <option value="cup, mug, bottle, glass, water, pitcher, teapot, jug, coffee, tumbler">💧 喝水 / 飲料 (cup, bottle, mug...)</option>
-            <option value="mat, gym, exercise, yoga, shirt, sweater, jersey, studio, room, person, chair, floor">🧘 運動 / 伸展 (mat, yoga, person...)</option>
-            <option value="book, comic, notebook, binder, magazine, paper, letter, library, laptop, tablet, screen">📖 閱讀 / 學習 (book, notebook, laptop...)</option>
-            <option value="window, curtain, plant, pot, tree, flower, pillow, bed, sofa, sky, lamp, room">🌬️ 放鬆 / 呼吸 (plant, window, sky...)</option>
-            <option value="bed, pillow, quilt, blanket, lamp, nightstand, clock, candle, book, pajama, room">🌙 睡前 / 臥室 (bed, pillow, lamp...)</option>
+            <option value="cup,mug,bottle,water,glass,pitcher,teapot,coffee,drink">💧 喝水 / 飲料</option>
+            <option value="person,mat,yoga,room,floor,bed,chair,towel,sport">🧘 運動 / 伸展</option>
+            <option value="book,notebook,paper,magazine,page,library,desk,comic,text">📖 閱讀 / 學習</option>
+            <option value="plant,window,sky,room,tree,flower,outdoor,cloud,leaf,sun">🌬️ 放鬆 / 呼吸</option>
+            <option value="bed,pillow,lamp,clock,blanket,bedroom,night,book,sleep">🌙 睡前 / 臥室</option>
           </select>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="habitKeywordsInput">AI 驗證關鍵字（英文，以逗號分隔）</label>
-          <input id="habitKeywordsInput" type="text" class="form-input" placeholder="例如：cup, mug, bottle, glass" required>
+          <input id="habitKeywordsInput" type="text" class="form-input" placeholder="例如：cup,mug,bottle,water" required>
           <p style="margin:4px 0 0; font-size:11px; color:var(--text-light);">AI 辨識到的物品標籤需包含以上任一關鍵字才允許打卡。</p>
         </div>
 
@@ -1131,7 +1229,7 @@
 
         <div class="showcase-tabs">
           <button id="tabTrophiesBtn" type="button" class="btn btn-primary btn-sm">🏆 每日獎盃</button>
-          <button id="tabBadgesBtn" type="button" class="btn btn-subtle btn-sm">🎖️ 12 個月專屬徽章牆</button>
+          <button id="tabBadgesBtn" type="button" class="btn btn-subtle btn-sm">🎖️ 12 個月專屬徽章</button>
           <button id="tabPixelsBtn" type="button" class="btn btn-subtle btn-sm">🎨 年度像素畫</button>
           <button id="tabAlbumBtn" type="button" class="btn btn-subtle btn-sm">📸 打卡相簿</button>
         </div>
@@ -1183,7 +1281,7 @@
     // ==============================
     // 常數與 localStorage 鍵名
     // ==============================
-    const STORAGE_KEY = 'habit_tracker_garden_ai_v1';
+    const STORAGE_KEY = 'habit_tracker_garden_ai_v2';
 
     const DEFAULT_HABITS = [
       {
@@ -1192,7 +1290,7 @@
         color: '#84A0B5',
         goal: 25,
         stamp: '済',
-        keywords: 'cup, mug, bottle, glass, water, pitcher, teapot, jug, coffee, tumbler',
+        keywords: 'cup,mug,bottle,water,glass,pitcher,teapot,coffee,drink',
       },
       {
         id: 'h_default_2',
@@ -1200,7 +1298,7 @@
         color: '#7C9A82',
         goal: 20,
         stamp: '讚',
-        keywords: 'mat, gym, exercise, yoga, shirt, sweater, jersey, studio, room, person, chair, floor',
+        keywords: 'person,mat,yoga,room,floor,bed,chair,towel,sport',
       },
       {
         id: 'h_default_3',
@@ -1208,7 +1306,7 @@
         color: '#E5A97C',
         goal: 20,
         stamp: '完',
-        keywords: 'book, comic, notebook, binder, magazine, paper, letter, library, laptop, tablet, screen',
+        keywords: 'book,notebook,paper,magazine,page,library,desk,comic,text',
       },
       {
         id: 'h_default_4',
@@ -1216,7 +1314,7 @@
         color: '#9E8EB5',
         goal: 25,
         stamp: '◎',
-        keywords: 'window, curtain, plant, pot, tree, flower, pillow, bed, sofa, sky, lamp, room',
+        keywords: 'plant,window,sky,room,tree,flower,outdoor,cloud,leaf,sun',
       },
       {
         id: 'h_default_5',
@@ -1224,8 +1322,17 @@
         color: '#D97A96',
         goal: 20,
         stamp: '★',
-        keywords: 'bed, pillow, quilt, blanket, lamp, nightstand, clock, candle, book, pajama, room',
+        keywords: 'bed,pillow,lamp,clock,blanket,bedroom,night,book,sleep',
       },
+    ];
+
+    const BUTLER_RANDOM_LINES = [
+      '喵嗚～你今天看起來超棒的！別忘了喝口水喔 💧',
+      '每完成一個微習慣，花園就多一點魔法 ✨',
+      '偷拍別的東西想矇混過關的話，AI 偵探可是會抓包的喔 👀',
+      '伸個懶腰～就算今天只完成一項，我也為你驕傲！',
+      '喵呼呼，你的連勝紀錄就像我的貓草一樣珍貴！',
+      '記得寫一句小日記，月底打開時間膠囊會很感動的 💌',
     ];
 
     const COLOR_PALETTE = [
@@ -1248,7 +1355,7 @@
     ];
 
     const GARDEN_ITEMS = [
-      '🌱', '🪴', '🌿', '🍀', '🌷', '🌻', '🌼', '🌸', '🍄', '🌳', '🦋', '🐦', '🐝', '🐈', '🦔', '🌈'
+      '🌱', '🪴', '🌷', '🌻', '🌸', '🍄', '🦋', '🐦', '🐈'
     ];
 
     const DEFAULT_QUOTES = [
@@ -1313,7 +1420,6 @@
     let habitIdToDelete = null;
     let noteSaveTimeout = null;
 
-    // 相機與 AI 狀態
     let mobilenetModel = null;
     let activeCameraStream = null;
     let cameraTargetHabit = null;
@@ -1323,7 +1429,7 @@
     let lightboxTarget = { dateKey: null, habitId: null };
 
     // ==============================
-    // Web Audio API 微音效
+    // Web Audio API 微音效合成
     // ==============================
     let audioCtx = null;
     function getAudioCtx() {
@@ -1333,6 +1439,23 @@
       }
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
+    }
+
+    function playMeowSound() {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(580, now);
+      osc.frequency.exponentialRampToValueAtTime(920, now + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.24);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.12, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.28);
     }
 
     function playShutterSound() {
@@ -1431,16 +1554,18 @@
     function showToast(msg) {
       const wrap = document.getElementById('toastContainer');
       const el = document.createElement('div');
-      el.className = 'toast'; el.textContent = msg;
+      el.className = 'toast';
+      el.textContent = msg;
       wrap.appendChild(el);
       setTimeout(() => {
-        el.style.opacity = '0'; el.style.transition = 'opacity 0.3s ease';
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s ease';
         setTimeout(() => el.remove(), 300);
-      }, 2600);
+      }, 2400);
     }
 
     // ==============================
-    // localStorage 讀寫
+    // localStorage 存取
     // ==============================
     function loadData() {
       try {
@@ -1461,6 +1586,7 @@
           saveData();
         }
       } catch (e) {
+        console.warn('無法讀取 localStorage', e);
         state.habits = DEFAULT_HABITS.map(h => ({ ...h }));
       }
       applyTheme(state.theme, false);
@@ -1482,6 +1608,7 @@
         }));
       } catch (e) {
         showToast('⚠️ 瀏覽器儲存空間已滿，建議刪除部分舊照片');
+        console.warn('無法寫入 localStorage', e);
       }
     }
 
@@ -1495,7 +1622,61 @@
     }
 
     // ==============================
-    // 🤖 AI 圖像辨識 (TensorFlow.js + MobileNet)
+    // 專屬貓咪小管家邏輯
+    // ==============================
+    let butlerMinimized = false;
+
+    function setButlerMessage(msg, moodEmoji = '✨', anim = '') {
+      const msgEl = document.getElementById('butlerMessage');
+      const badgeEl = document.getElementById('butlerMoodBadge');
+      const avatarEl = document.getElementById('butlerAvatar');
+      if (msgEl) msgEl.textContent = msg;
+      if (badgeEl) badgeEl.textContent = moodEmoji;
+      if (avatarEl && anim) {
+        avatarEl.classList.remove('bounce', 'spin');
+        void avatarEl.offsetWidth;
+        avatarEl.classList.add(anim);
+      }
+    }
+
+    function spawnButlerHearts() {
+      const avatarEl = document.getElementById('butlerAvatar');
+      if (!avatarEl) return;
+      const icons = ['💗', '💕', '✨'];
+      for (let i = 0; i < 3; i++) {
+        const h = document.createElement('span');
+        h.className = 'butler-heart';
+        h.textContent = icons[i % icons.length];
+        h.style.setProperty('--dx', `${(i - 1) * 18}px`);
+        h.style.animationDelay = `${i * 0.08}s`;
+        avatarEl.appendChild(h);
+        setTimeout(() => h.remove(), 1000);
+      }
+    }
+
+    function updateButlerContextualGreeting() {
+      const totalHabits = state.habits.length;
+      const todayDone = (state.records[TODAY_KEY] || []).filter(id => state.habits.some(h => h.id === id)).length;
+      const weather = evaluateGardenWeather();
+      const hour = new Date().getHours();
+
+      if (totalHabits === 0) {
+        setButlerMessage('喵～花園還是空空的，快按右上角「＋ 新增習慣」種下第一顆種子吧！', '🌱');
+      } else if (todayDone === totalHabits) {
+        setButlerMessage('哇啊啊！今日任務全數大滿貫！喵喵為你轉圈撒花 🎉', '🥰', 'spin');
+      } else if (weather.rainy) {
+        setButlerMessage('嗚嗚…花園昨天沒有澆水正在下雨，連續打卡 2 天（或用補簽卡）就能放晴囉！', '🌧️');
+      } else if (hour >= 21 && todayDone < totalHabits) {
+        setButlerMessage(`喵！已經晚上 ${hour} 點囉～今天還有 ${totalHabits - todayDone} 項習慣還沒拍照打卡喔！`, '💦');
+      } else if (todayDone === 0) {
+        setButlerMessage('早安／午安喵！點擊任一個習慣開啟相機，我們今天一起加油吧 💪', '☀️');
+      } else {
+        setButlerMessage(`太棒了！今天已經完成 ${todayDone} / ${totalHabits} 項囉，再拍 ${totalHabits - todayDone} 項就拿大滿貫！`, '😊');
+      }
+    }
+
+    // ==============================
+    // AI 圖像辨識 (TensorFlow.js + MobileNet)
     // ==============================
     async function ensureModelLoaded() {
       if (mobilenetModel) return mobilenetModel;
@@ -1547,6 +1728,7 @@
 
         if (keywords.length > 0 && matchedPreds.length > 0) {
           aiVerifiedPassed = true;
+          const topProb = Math.round((predictions[0]?.probability || 0) * 100);
           box.className = 'ai-result-box pass';
           box.innerHTML = `
             <div style="font-weight:700; margin-bottom:4px;">✅ AI 驗證通過！偵測到相關物品</div>
@@ -1554,9 +1736,15 @@
           `;
           confirmBtn.disabled = false;
           confirmBtn.textContent = '✅ 確認照片並打卡';
+          if (topProb >= 60) {
+            setButlerMessage(`太神啦！一眼就認出「${cameraTargetHabit?.name || ''}」相關物品，給你一個 S 級認證 ⭐`, '🤩', 'bounce');
+          } else {
+            setButlerMessage(`耶！通過 AI 驗證囉～快按下確認蓋上專屬印章吧！`, '😸', 'bounce');
+          }
         } else {
           aiVerifiedPassed = false;
           playErrorSound();
+          const guessed = predictions[0]?.className || '未知物品';
           box.className = 'ai-result-box fail';
           box.innerHTML = `
             <div style="font-weight:700; margin-bottom:4px;">❌ 照片與任務無關，無法打卡！</div>
@@ -1565,6 +1753,7 @@
           `;
           confirmBtn.disabled = true;
           confirmBtn.textContent = '🔒 非相關照片，無法打卡';
+          setButlerMessage(`咦～這看起來比較像「${guessed}」，不是「${cameraTargetHabit?.name || ''}」吧！重拍一張喵 😼`, '🙀', 'bounce');
         }
       } catch (err) {
         aiVerifiedPassed = false;
@@ -1580,7 +1769,7 @@
     }
 
     // ==============================
-    // 📷 相機控制與照片壓縮
+    // 相機控制與照片壓縮
     // ==============================
     function stopCameraStream() {
       if (activeCameraStream) {
@@ -1592,7 +1781,7 @@
 
     function compressImageSource(source, sourceWidth, sourceHeight) {
       const canvas = document.getElementById('captureCanvas');
-      const maxWidth = 360;
+      const maxWidth = 400;
       const scale = sourceWidth > maxWidth ? maxWidth / sourceWidth : 1;
       canvas.width = Math.round(sourceWidth * scale);
       canvas.height = Math.round(sourceHeight * scale);
@@ -1828,12 +2017,14 @@
         const displayCount = Math.min(totalCheckins, 24);
         for (let i = 0; i < displayCount; i++) {
           const span = document.createElement('span');
-          span.className = 'garden-item'; span.textContent = GARDEN_ITEMS[i % GARDEN_ITEMS.length];
+          span.className = 'garden-item';
+          span.textContent = GARDEN_ITEMS[i % GARDEN_ITEMS.length];
           stage.appendChild(span);
         }
         if (totalCheckins > 24) {
           const more = document.createElement('span');
-          more.className = 'pill primary'; more.textContent = `+${totalCheckins - 24} 件`;
+          more.className = 'pill primary';
+          more.textContent = `+${totalCheckins - 24} 件`;
           stage.appendChild(more);
         }
       }
@@ -2214,7 +2405,7 @@
       editingHabitId = null;
       document.getElementById('habitModalTitle').textContent = '新增一個好習慣';
       document.getElementById('habitModalSubmitBtn').textContent = '建立習慣';
-      habitNameInput.value = ''; habitPresetSelect.value = ''; habitKeywordsInput.value = 'cup, bottle, book, plant';
+      habitNameInput.value = ''; habitPresetSelect.value = ''; habitKeywordsInput.value = 'cup,mug,bottle,book,plant';
       selectedColorHex = COLOR_PALETTE[state.habits.length % COLOR_PALETTE.length].hex;
       selectedStampChar = STAMP_STYLES[state.habits.length % STAMP_STYLES.length];
       syncGoal(20); renderColorAndStampPickers();
@@ -2371,6 +2562,22 @@
     // ==============================
     // 事件綁定
     // ==============================
+    document.getElementById('butlerAvatar').onclick = () => {
+      playMeowSound();
+      spawnButlerHearts();
+      const line = BUTLER_RANDOM_LINES[Math.floor(Math.random() * BUTLER_RANDOM_LINES.length)];
+      setButlerMessage(line, '😻', 'bounce');
+    };
+    document.getElementById('butlerToggleBtn').onclick = () => {
+      butlerMinimized = !butlerMinimized;
+      const card = document.getElementById('butlerCard');
+      const body = document.getElementById('butlerBody');
+      const btn = document.getElementById('butlerToggleBtn');
+      card.classList.toggle('minimized', butlerMinimized);
+      body.classList.toggle('hidden', butlerMinimized);
+      btn.textContent = butlerMinimized ? '+' : '−';
+    };
+
     document.querySelectorAll('.theme-btn').forEach(btn => {
       btn.onclick = () => { applyTheme(btn.getAttribute('data-theme-btn')); renderAll(); };
     });
@@ -2548,6 +2755,7 @@
 
     loadData();
     renderAll();
+    updateButlerContextualGreeting();
   </script>
 </body>
 </html>
